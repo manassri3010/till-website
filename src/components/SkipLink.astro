@@ -1,0 +1,28 @@
+---
+type Props = { target?: string };
+const { target = 'main' } = Astro.props;
+---
+
+<a class="skip-link surface-light" href={`#${target}`}>
+  Skip to main content
+</a>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    z-index: var(--z-skip);
+    padding: var(--space-xs) var(--space-md);
+    background: var(--surface-bg);
+    color: var(--surface-text);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    translate: 0 -200%;
+    transition: translate var(--duration-fast) var(--ease-standard);
+  }
+
+  .skip-link:focus {
+    translate: 0 0;
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+/**
+ * Fixed bottom bar on mobile: Get started + Contact sales (or Call, if a phone is set).
+ */
+import Button from './Button.astro';
+import { primaryCta, salesCta } from '../data/navigation';
+import { site } from '../data/site';
+---
+
+<div class="mobile-cta surface-dark">
+  <Button href={primaryCta.href} fullWidth>
+    {primaryCta.label}
+  </Button>
+  {site.phone ? (
+    <Button href={`tel:${site.phone.href}`} variant="secondary" fullWidth>
+      Call
+    </Button>
+  ) : (
+    <Button href={salesCta.href} variant="secondary" fullWidth>
+      {salesCta.label}
+    </Button>
+  )}
+</div>
+
+<style>
+  .mobile-cta {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-mobile-bar);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--gutter) calc(var(--space-2xs) + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--surface-bg) 94%, transparent);
+    backdrop-filter: blur(12px);
+    border-top: var(--border-width) solid var(--surface-line);
+    view-transition-name: mobile-cta;
+  }
+
+  @media (min-width: 48rem) {
+    .mobile-cta {
+      display: none;
+    }
+  }
+</style>

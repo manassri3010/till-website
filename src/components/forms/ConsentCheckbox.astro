@@ -1,0 +1,29 @@
+---
+/**
+ * Consent checkbox on every form: unticked, links to the privacy page once it exists.
+ * The forms on this concept site send nothing anywhere (see Form.astro).
+ */
+import Checkbox from './Checkbox.astro';
+import { hrefIfBuilt } from '../../data/pages';
+
+type Props = { formId: string };
+const { formId } = Astro.props;
+const privacyHref = hrefIfBuilt('privacy');
+---
+
+<Checkbox
+  id={`${formId}-consent`}
+  name="consent"
+  required
+  errorRequired="Tick the box to agree before sending"
+>
+  I agree that Till may use these details to reply to me
+  {privacyHref ? (
+    <>
+      , as described in the <a href={privacyHref}>privacy notice</a>.
+    </>
+  ) : (
+    '.'
+  )}{' '}
+  (Concept site: nothing is actually sent.)
+</Checkbox>

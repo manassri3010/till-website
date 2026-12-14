@@ -1,0 +1,46 @@
+---
+/** Single checkbox. Always rendered unticked; never pre-tick consent. */
+import '../../styles/forms.css';
+
+type Props = {
+  id: string;
+  name?: string;
+  value?: string;
+  required?: boolean;
+  hint?: string;
+  errorRequired?: string;
+};
+
+const {
+  id,
+  name = id,
+  value = 'yes',
+  required = false,
+  hint,
+  errorRequired = 'Tick this box to continue',
+} = Astro.props;
+
+const describedBy = [hint && `${id}-hint`, `${id}-error`].filter(Boolean).join(' ');
+---
+
+<div class="field field--check">
+  <input
+    class="field__checkbox"
+    type="checkbox"
+    id={id}
+    name={name}
+    value={value}
+    required={required}
+    aria-describedby={describedBy}
+    data-error-required={errorRequired}
+  />
+  <label class="field__label" for={id}>
+    <slot />
+  </label>
+  {hint && (
+    <p class="field__hint" id={`${id}-hint`}>
+      {hint}
+    </p>
+  )}
+  <p class="field__error" id={`${id}-error`}></p>
+</div>

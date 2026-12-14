@@ -1,0 +1,104 @@
+---
+/**
+ * Page not found. Always noindex and out of the sitemap. Links back to built pages only.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import BracketLink from '../components/BracketLink.astro';
+import { primaryCta } from '../data/navigation';
+import { mainNav } from '../data/navigation';
+
+const routes = [
+  { label: 'Home', href: '/' },
+  ...mainNav.map(({ label, href }) => ({ label, href })),
+];
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The page you were looking for does not exist or has moved."
+  noindex
+>
+  <section class="lost surface-dark textured" aria-labelledby="lost-heading">
+    <div class="container lost__inner">
+      <h1 id="lost-heading" class="lost__heading">
+        <span class="lost__code" aria-hidden="true" data-reveal>
+          404
+        </span>
+        <span class="visually-hidden">Page not found</span>
+        <span class="lost__script script-accent" aria-hidden="true" data-reveal>
+          lost your way?
+        </span>
+      </h1>
+      <p class="lost__text" data-reveal>
+        The page you were looking for does not exist or has moved. Try one of these instead.
+      </p>
+      <nav aria-label="Popular pages" data-reveal>
+        <ul class="lost__links" role="list">
+          {routes.map((r) => (
+            <li>
+              <BracketLink href={r.href}>{r.label}</BracketLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div data-reveal>
+        <Button href={primaryCta.href} size="lg">
+          {primaryCta.label}
+        </Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    display: grid;
+    align-items: center;
+    min-height: calc(100dvh - var(--header-height) - var(--utility-bar-height));
+    padding-block: var(--space-xl) var(--space-section);
+    background: var(--surface-bg);
+    color: var(--surface-text);
+    overflow: hidden;
+  }
+
+  .lost__inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-lg);
+    text-align: center;
+  }
+
+  .lost__heading {
+    display: grid;
+    justify-items: center;
+  }
+
+  .lost__code {
+    font-size: clamp(8rem, 4rem + 22vw, 20rem);
+    line-height: 0.85;
+    letter-spacing: 0;
+  }
+
+  .lost__script {
+    margin-top: -0.6em;
+    font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+    rotate: -6deg;
+  }
+
+  .lost__text {
+    max-width: 32rem;
+    font-size: var(--text-lg);
+    color: var(--surface-text-muted);
+  }
+
+  .lost__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs) var(--space-sm);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+</style>

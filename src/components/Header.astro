@@ -1,0 +1,238 @@
+---
+/**
+ * Floating site header (rebuilt as a mega-menu header in Phase 3). The header is a rounded box inset from the page edges that stays on screen.
+ *
+ *   At the top:     wide box with logo, main nav, primary CTA and menu button.
+ *   After scrolling: the box condenses into a compact "card" (logo, current page, CTA,
+ *                   menu). The main nav moves into the overlay menu, which lists the same items.
+ *
+ * Kept out of page transitions (view-transition-name) so it stays put between pages.
+ * Reduced motion: the box still condenses, without the size animation.
+ */
+import Logo from './Logo.astro';
+import Nav from './Nav.astro';
+import OverlayMenu from './OverlayMenu.astro';
+import Button from './Button.astro';
+import { primaryCta } from '../data/navigation';
+import { getPageByPath } from '../data/pages';
+
+const currentTitle = getPageByPath(Astro.url.pathname)?.title;
+---
+
+<header class="site-header surface-dark" data-site-header>
+  <div class="site-header__box">
+    <Logo />
+    {currentTitle && (
+      <span class="site-header__current" aria-hidden="true">
+        {currentTitle}
+      </span>
+    )}
+    <div class="site-header__nav">
+      <Nav />
+    </div>
+    <div class="site-header__actions">
+      <Button href={primaryCta.href} class="site-header__cta">
+        {primaryCta.label}
+      </Button>
+      <button
+        type="button"
+        class="site-header__menu"
+        aria-haspopup="dialog"
+        aria-controls="site-menu"
+        aria-expanded="false"
+        data-menu-open
+      >
+        <span class="site-header__menu-label">Menu</span>
+        <span class="site-header__burger" aria-hidden="true">
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+<OverlayMenu />
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]')!;
+  const CONDENSE_AT = 120;
+  let condensed: boolean | undefined;
+
+  const update = () => {
+    const next = window.scrollY > CONDENSE_AT;
+    if (next === condensed) return;
+    condensed = next;
+    header.toggleAttribute('data-condensed', next);
+    // Close any open drop-down: the desktop nav is hidden while condensed.
+    if (next) {
+      document
+        .querySelectorAll('[data-dropdown]')
+        .forEach((d) => d.dispatchEvent(new CustomEvent('till:close')));
+    }
+  };
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    height: var(--header-height);
+    padding: var(--header-inset) var(--gutter) 0;
+    pointer-events: none; /* only the box itself is interactive */
+    view-transition-name: site-header;
+  }
+
+  .site-header__box {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    width: 100%;
+    max-width: var(--container-max);
+    height: var(--header-box-height);
+    margin-inline: auto;
+    padding-inline: var(--space-md) var(--space-2xs);
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-lg);
+    color: var(--surface-text);
+    background: color-mix(in srgb, var(--surface-bg) 72%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: var(--shadow-md);
+    pointer-events: auto;
+    transition:
+      max-width var(--duration-slow) var(--ease-out-expo),
+      background-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  /* Over light pages the see-through box would turn grey and drop the logo's contrast. */
+  :global(body.surface-light) .site-header__box {
+    background: color-mix(in srgb, var(--surface-bg) 96%, transparent);
+  }
+
+  .site-header[data-condensed] .site-header__box {
+    max-width: var(--header-box-condensed);
+    background: color-mix(in srgb, var(--surface-bg) 88%, transparent);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Current page label: shown only in the compact card, next to the logo. */
+  .site-header__current {
+    display: none;
+    padding-left: var(--space-sm);
+    border-left: var(--border-width) solid var(--surface-line);
+    font-size: var(--text-sm);
+    color: var(--surface-text-muted);
+    white-space: nowrap;
+  }
+
+  .site-header__nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      visibility var(--duration-base);
+  }
+
+  .site-header[data-condensed] .site-header__nav {
+    opacity: 0;
+    visibility: hidden;
+    flex: 0 0 0;
+    overflow: hidden;
+  }
+
+  @media (min-width: 48rem) {
+    .site-header[data-condensed] .site-header__current {
+      display: inline;
+    }
+  }
+
+  .site-header__actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-left: auto;
+  }
+
+  /* On mobile the fixed bottom bar carries the CTA. */
+  .site-header__actions :global(.site-header__cta) {
+    display: none;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 48rem) {
+    .site-header__actions :global(.site-header__cta) {
+      display: inline-flex;
+    }
+  }
+
+  .site-header__menu {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0 var(--space-xs);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+  }
+
+  .site-header__burger {
+    flex-shrink: 0;
+    position: relative;
+    width: 1.5rem;
+    height: 0.75rem;
+  }
+
+  .site-header__burger::before,
+  .site-header__burger::after,
+  .site-header__burger span {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transition: width var(--duration-base) var(--ease-out-expo);
+  }
+
+  .site-header__burger::before {
+    top: 0;
+  }
+
+  .site-header__burger span {
+    top: 50%;
+    width: 70%;
+  }
+
+  .site-header__burger::after {
+    bottom: 0;
+    width: 40%;
+  }
+
+  .site-header__menu:hover .site-header__burger span,
+  .site-header__menu:hover .site-header__burger::after {
+    width: 100%;
+  }
+
+  /* Visually hidden on small screens but still the button's accessible name. */
+  @media (max-width: 29.99rem) {
+    .site-header__menu-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+</style>

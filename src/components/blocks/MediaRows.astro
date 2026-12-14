@@ -1,0 +1,95 @@
+---
+/**
+ * Image and text rows, alternating sides on wide screens. Each image is a framed
+ * placeholder until real photography or screenshots arrive (log each in STATUS.md).
+ */
+import ImagePlaceholder from '../ImagePlaceholder.astro';
+import BracketLink from '../BracketLink.astro';
+
+type Row = {
+  eyebrow?: string;
+  title: string;
+  text: string | null;
+  imageLabel?: string;
+  imageAlt: string;
+  link?: { href: string; label: string };
+};
+
+type Props = { rows: Row[] };
+const { rows } = Astro.props;
+---
+
+<div class="media-rows">
+  {rows.map((row, i) => (
+    <article class:list={['media-row', i % 2 === 1 && 'media-row--flip']}>
+      <div class="media-row__media" data-reveal>
+        <ImagePlaceholder
+          label={row.imageLabel ?? 'Image pending'}
+          alt={row.imageAlt}
+          ratio="4/3"
+        />
+      </div>
+      <div class="media-row__body" data-reveal>
+        {row.eyebrow && <p class="eyebrow">{row.eyebrow}</p>}
+        <h3 class="media-row__title">{row.title}</h3>
+        {row.text ? (
+          <p class="media-row__text">{row.text}</p>
+        ) : (
+          <p class="pending">Details pending</p>
+        )}
+        {row.link && <BracketLink href={row.link.href}>{row.link.label}</BracketLink>}
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .media-rows {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+
+  .media-row {
+    display: grid;
+    gap: var(--space-lg);
+    align-items: center;
+  }
+
+  .media-row__media {
+    padding: var(--space-xs);
+    background: var(--surface-bg-raised);
+    border: var(--border-width) solid var(--surface-line);
+  }
+
+  .media-row__media :global(.placeholder) {
+    border-radius: 0;
+  }
+
+  .media-row__body {
+    display: grid;
+    gap: var(--space-sm);
+    justify-items: start;
+  }
+
+  .media-row__title {
+    font-size: clamp(2rem, 1.4rem + 2.5vw, 3.25rem);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .media-row__text {
+    max-width: 32rem;
+    color: var(--surface-text-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .media-row {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2xl);
+    }
+
+    .media-row--flip .media-row__media {
+      order: 2;
+    }
+  }
+</style>

@@ -1,0 +1,210 @@
+/* ==========================================================================
+   Till design tokens: the ONLY place colour, type, spacing, radius, shadow and
+   motion values live. Components read the semantic tokens below; they never use
+   raw values. Changing the look of the whole site is a change to this file.
+
+   Palette: black, white and orange (DECISIONS.md #2).
+   CONTRAST: `npm run check:contrast` checks every text/background pair against
+   WCAG 2.2 AA. Bright orange on white is about 3:1, so on light surfaces it is
+   for large type, fills and lines only; small orange text on light uses
+   --palette-orange-deep instead.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Palette primitives (raw colours)
+   -------------------------------------------------------------------------- */
+:root {
+  --palette-ink: #0b0b0c;
+  --palette-ink-raised: #19191b;
+  --palette-ink-soft: #2a2a2e;
+  --palette-white: #ffffff;
+  --palette-paper: #f4f3f0;
+  --palette-line-light: #dedcd6;
+  --palette-grey-on-dark: #a3a3a8;
+  --palette-grey-on-light: #55555b;
+  --palette-orange: #ff5a1f;
+  --palette-orange-deep: #c2410c; /* orange that passes AA as small text on white */
+
+  /* Feedback colours */
+  --palette-error-on-dark: #ff8f80;
+  --palette-error-on-light: #b42318;
+  --palette-success-on-dark: #7ee2a8;
+  --palette-success-on-light: #17663a;
+  --palette-placeholder-frame: #8a8a90; /* neutral grey for "image pending" frames */
+}
+
+/* --------------------------------------------------------------------------
+   2. Brand (semantic colour + typography tokens)
+   `[data-brand]` keeps the contrast checker and /dev/components/ preview working.
+   -------------------------------------------------------------------------- */
+:root,
+[data-brand='till'] {
+  --color-dark-bg: var(--palette-ink);
+  --color-dark-bg-raised: var(--palette-ink-raised);
+  --color-dark-text: var(--palette-white);
+  --color-dark-text-muted: var(--palette-grey-on-dark);
+  --color-dark-accent: var(--palette-orange);
+  --color-dark-line: color-mix(in srgb, var(--palette-white) 16%, transparent);
+  --color-dark-button-bg: var(--palette-orange);
+  --color-dark-button-text: var(--palette-ink);
+  --color-dark-focus: var(--palette-orange);
+
+  --color-light-bg: var(--palette-white);
+  --color-light-bg-raised: var(--palette-paper);
+  --color-light-text: var(--palette-ink);
+  --color-light-text-muted: var(--palette-grey-on-light);
+  --color-light-accent: var(--palette-orange); /* fills, lines, large type only */
+  --color-light-accent-text: var(--palette-orange-deep);
+  --color-light-line: var(--palette-line-light);
+  --color-light-button-bg: var(--palette-ink);
+  --color-light-button-text: var(--palette-white);
+  --color-light-focus: var(--palette-orange-deep);
+
+  --color-tech-accent: var(--palette-orange);
+
+  --font-display: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-display-weight: 650;
+  --font-display-tracking: -0.035em;
+  --font-body-weight: 400;
+  /* Handwritten accent word (decorative, large sizes only). A handwriting face is a
+     Phase 2 brand decision; the serif italic stands in until then. */
+  --font-script: 'Instrument Serif', Georgia, serif;
+  --color-script-on-dark: var(--color-dark-accent);
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Direction-independent tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Type scale: fluid from 360px to wide desktop */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.625rem);
+  --text-3xl: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  --text-display: clamp(2.75rem, 1.5rem + 6vw, 6.5rem);
+
+  --leading-tight: 1.05;
+  --leading-snug: 1.25;
+  --leading-body: 1.65;
+  --tracking-eyebrow: 0.18em;
+  --measure: 65ch;
+
+  /* Spacing */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 6rem;
+  --space-3xl: 9rem;
+  --space-section: clamp(4rem, 2.5rem + 7vw, 9rem);
+
+  /* Layout */
+  --container-max: 80rem;
+  --container-narrow: 46rem;
+  --gutter: clamp(1rem, 0.5rem + 3vw, 2.5rem);
+  --header-inset: 0.75rem;
+  --header-box-height: 4rem;
+  --header-box-condensed: 42rem;
+  --header-height: calc(var(--header-box-height) + var(--header-inset));
+  --utility-bar-height: 2.25rem;
+  --mobile-bar-height: 4rem;
+
+  /* Texture: woven linen over dark surfaces, generated (no image file, no licence).
+     Set --texture-opacity to 0 to switch it off. */
+  --texture-linen:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.012 .6' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --texture-opacity: 0; /* off for Till; kept so components still resolve it */
+
+  /* Borders and shadows */
+  --border-width: 1px;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.12);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 24px 60px -20px rgb(0 0 0 / 0.45);
+
+  /* Layers */
+  --z-header: 100;
+  --z-mobile-bar: 90;
+  --z-dropdown: 110;
+  --z-overlay: 200;
+  --z-cookie: 300;
+  --z-skip: 400;
+
+  /* Motion. Reduced-motion users get these zeroed below. */
+  --duration-instant: 120ms;
+  --duration-fast: 220ms;
+  --duration-base: 450ms;
+  --duration-slow: 800ms;
+  --duration-slower: 1200ms;
+  --duration-page: 650ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --reveal-distance: 2rem;
+  --reveal-stagger: 90ms;
+  --parallax-strength: 0.15;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0.01ms;
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+    --duration-slower: 0.01ms;
+    --duration-page: 0.01ms;
+    --reveal-distance: 0;
+    --reveal-stagger: 0ms;
+    --parallax-strength: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Surfaces: map a section's theme onto generic tokens components use.
+   -------------------------------------------------------------------------- */
+.surface-dark {
+  --surface-bg: var(--color-dark-bg);
+  --surface-bg-raised: var(--color-dark-bg-raised);
+  --surface-text: var(--color-dark-text);
+  --surface-text-muted: var(--color-dark-text-muted);
+  --surface-accent: var(--color-dark-accent);
+  --surface-line: var(--color-dark-line);
+  --surface-button-bg: var(--color-dark-button-bg);
+  --surface-button-text: var(--color-dark-button-text);
+  --surface-focus: var(--color-dark-focus);
+  --surface-error: var(--palette-error-on-dark);
+  --surface-success: var(--palette-success-on-dark);
+  color-scheme: dark;
+}
+
+.surface-light {
+  --surface-bg: var(--color-light-bg);
+  --surface-bg-raised: var(--color-light-bg-raised);
+  --surface-text: var(--color-light-text);
+  --surface-text-muted: var(--color-light-text-muted);
+  --surface-accent: var(--color-light-accent);
+  --surface-line: var(--color-light-line);
+  --surface-button-bg: var(--color-light-button-bg);
+  --surface-button-text: var(--color-light-button-text);
+  --surface-focus: var(--color-light-focus);
+  --surface-error: var(--palette-error-on-light);
+  --surface-success: var(--palette-success-on-light);
+  color-scheme: light;
+}

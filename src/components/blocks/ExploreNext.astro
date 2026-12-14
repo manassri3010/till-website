@@ -1,0 +1,78 @@
+---
+/**
+ * "Explore next": two or three related pages at the foot of an inner page, so every route
+ * keeps moving towards a call to action.
+ */
+import BracketLink from '../BracketLink.astro';
+
+type Link = { title: string; text: string; href: string };
+type Props = { heading?: string; links: Link[] };
+
+const { heading = 'Explore next', links } = Astro.props;
+---
+
+<section class="explore surface-dark textured" aria-labelledby="explore-heading">
+  <div class="container">
+    <h2 id="explore-heading" class="explore__heading" data-reveal>
+      {heading}
+    </h2>
+    <ul class="explore__list" role="list" data-reveal-group>
+      {links.map((link) => (
+        <li class="explore__item" data-reveal>
+          <h3 class="explore__title">{link.title}</h3>
+          <p class="explore__text">{link.text}</p>
+          <BracketLink href={link.href}>See more</BracketLink>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .explore {
+    padding-block: var(--space-section);
+    background: var(--surface-bg);
+    color: var(--surface-text);
+    border-top: var(--border-width) solid var(--surface-line);
+  }
+
+  .explore__heading {
+    margin-bottom: var(--space-lg);
+    font-size: var(--text-3xl);
+    text-transform: uppercase;
+  }
+
+  .explore__list {
+    display: grid;
+    gap: var(--space-md);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .explore__list {
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    }
+  }
+
+  .explore__item {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    justify-items: start;
+    padding: var(--space-md);
+    background: var(--surface-bg-raised);
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-lg);
+  }
+
+  .explore__title {
+    font-size: var(--text-2xl);
+    text-transform: uppercase;
+  }
+
+  .explore__text {
+    color: var(--surface-text-muted);
+  }
+</style>

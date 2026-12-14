@@ -1,0 +1,157 @@
+---
+/**
+ * Inner-page hero: tall capitals title (the page's single h1), optional handwritten accent
+ * word, short intro, optional actions and an optional framed image. Sits under the
+ * breadcrumbs in PageLayout.
+ *
+ *   media="framed"   image in a light card beside (wide) or under (narrow) the text
+ *   media="none"     text only, centred (forms, legal, utility pages)
+ */
+import ImagePlaceholder from '../ImagePlaceholder.astro';
+
+type Props = {
+  title: string;
+  script?: string;
+  eyebrow?: string;
+  /** null shows a visible placeholder (copy not supplied yet). */
+  intro?: string | null;
+  introPending?: string;
+  media?: 'framed' | 'none';
+  imageLabel?: string;
+  imageAlt?: string;
+  surface?: 'dark' | 'light';
+};
+
+const {
+  title,
+  script,
+  eyebrow,
+  intro,
+  media = 'framed',
+  imageLabel = 'Image pending',
+  imageAlt = '',
+  introPending = 'Description pending',
+  surface = 'dark',
+} = Astro.props;
+---
+
+<section
+  class:list={[
+    'page-hero',
+    `surface-${surface}`,
+    surface === 'dark' && 'textured',
+    `page-hero--${media}`,
+  ]}
+  aria-labelledby="page-heading"
+>
+  <div class="container page-hero__inner">
+    <div class="page-hero__copy" data-reveal-group>
+      {eyebrow && (
+        <p class="eyebrow" data-reveal>
+          {eyebrow}
+        </p>
+      )}
+      <h1 id="page-heading" class="heading-caps page-hero__title" data-reveal>
+        {title}
+        {script && <span class="script-accent page-hero__script">{script}</span>}
+      </h1>
+      {intro && (
+        <p class="page-hero__intro" data-reveal>
+          {intro}
+        </p>
+      )}
+      {intro === null && (
+        <p class="pending" data-reveal>
+          {introPending}
+        </p>
+      )}
+      {Astro.slots.has('actions') && (
+        <div class="page-hero__actions" data-reveal>
+          <slot name="actions" />
+        </div>
+      )}
+    </div>
+    {media === 'framed' && (
+      <div class="page-hero__frame surface-light" data-reveal>
+        <ImagePlaceholder label={imageLabel} alt={imageAlt || title} ratio="4/3" />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-block: var(--space-lg) var(--space-section);
+    background: var(--surface-bg);
+    color: var(--surface-text);
+  }
+
+  .page-hero__inner {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  .page-hero__copy {
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+  }
+
+  .page-hero--none .page-hero__copy {
+    justify-items: center;
+    text-align: center;
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+
+  .page-hero__title {
+    display: grid;
+    justify-items: inherit;
+  }
+
+  .page-hero__script {
+    margin-top: -0.3em;
+    font-size: 0.75em;
+    rotate: -5deg;
+    justify-self: end;
+  }
+
+  .page-hero--none .page-hero__script {
+    justify-self: center;
+  }
+
+  .surface-light .page-hero__script {
+    /* Accent is decoration-only on light; the script word is large, but use ink to be safe. */
+    color: var(--surface-text);
+  }
+
+  .page-hero__intro {
+    max-width: 38rem;
+    font-size: var(--text-lg);
+    color: var(--surface-text-muted);
+  }
+
+  .page-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .page-hero__frame {
+    padding: var(--space-sm);
+    background: var(--surface-bg-raised);
+    box-shadow: var(--shadow-lg);
+    rotate: 2deg;
+  }
+
+  .page-hero__frame :global(.placeholder) {
+    border-radius: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .page-hero--framed .page-hero__inner {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+</style>

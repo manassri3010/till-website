@@ -1,0 +1,125 @@
+---
+/**
+ * DEV ONLY: preview of the shared page blocks inside the inner-page layout. Not part of the
+ * sitemap: noindex, not in navigation, excluded from the XML sitemap. Copy here is
+ * neutral demo text, not site copy.
+ */
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHero from '../../components/blocks/PageHero.astro';
+import FeatureGrid from '../../components/blocks/FeatureGrid.astro';
+import MediaRows from '../../components/blocks/MediaRows.astro';
+import Faq from '../../components/blocks/Faq.astro';
+import CompareTable from '../../components/blocks/CompareTable.astro';
+import FormSplit from '../../components/blocks/FormSplit.astro';
+import ExploreNext from '../../components/blocks/ExploreNext.astro';
+import Section from '../../components/Section.astro';
+import Button from '../../components/Button.astro';
+import Form from '../../components/forms/Form.astro';
+import TextField from '../../components/forms/TextField.astro';
+import TextArea from '../../components/forms/TextArea.astro';
+---
+
+<PageLayout
+  title="Page blocks (dev)"
+  description="Internal preview of shared page blocks. Not a public page."
+  surface="dark"
+  noindex
+>
+  <PageHero
+    eyebrow="Dev only"
+    title="Page blocks"
+    script="demo"
+    intro="Inner-page hero with a framed image. Every block below is shared across page templates."
+    imageLabel="Image pending"
+    imageAlt="Demo image"
+  >
+    <Fragment slot="actions">
+      <Button href="#features">Primary action</Button>
+      <Button href="#faq" variant="secondary">
+        Secondary action
+      </Button>
+    </Fragment>
+  </PageHero>
+
+  <Section surface="dark" id="features" heading="Feature grid" headingLevel="h2">
+    <FeatureGrid
+      items={[
+        { title: 'Feature one', text: 'Short supporting line for the first item.' },
+        { title: 'Feature two', text: 'Short supporting line for the second item.', href: '#' },
+        { title: 'Feature three', text: null },
+      ]}
+    />
+  </Section>
+
+  <Section surface="dark" heading="Image and text rows">
+    <MediaRows
+      rows={[
+        {
+          eyebrow: 'Row one',
+          title: 'First row',
+          text: 'Image on the left, text on the right on wide screens.',
+          imageAlt: 'Demo image',
+          link: { href: '#', label: 'See more' },
+        },
+        {
+          eyebrow: 'Row two',
+          title: 'Second row',
+          text: null,
+          imageLabel: 'Screen image pending',
+          imageAlt: 'Demo screen',
+        },
+      ]}
+    />
+  </Section>
+
+  <Section surface="light" id="faq" heading="Question accordion" width="narrow">
+    <Faq
+      name="demo-faq"
+      items={[
+        { question: 'First demo question?', answer: 'A short demo answer.' },
+        { question: 'Second demo question?', answer: null },
+        { question: 'Third demo question?', answer: 'Another short demo answer.' },
+      ]}
+    />
+  </Section>
+
+  <Section surface="dark" heading="Comparison table">
+    <CompareTable
+      caption="Demo comparison with sample data."
+      columns={[{ title: 'Model A', href: '#' }, { title: 'Model B' }]}
+      rows={[
+        { label: 'Attribute one', values: ['Yes', 'Yes'] },
+        { label: 'Attribute two', values: [null, null] },
+        { label: 'Attribute three', values: ['Demo value', null] },
+      ]}
+    />
+  </Section>
+
+  <Section surface="dark" heading="Form page layout">
+    <FormSplit
+      steps={['First step after sending.', 'Second step.', 'Third step.']}
+      note="A short note under the steps."
+    >
+      <Form id="blocks-form" label="Demo form" submitLabel="Send">
+        <TextField id="blocks-name" label="Full name" required autocomplete="name" />
+        <TextField
+          id="blocks-email"
+          label="Email"
+          type="email"
+          required
+          autocomplete="email"
+          inputmode="email"
+        />
+        <TextArea id="blocks-message" label="Message" />
+      </Form>
+    </FormSplit>
+  </Section>
+
+  <ExploreNext
+    links={[
+      { title: 'Page one', text: 'One line about the related page.', href: '#' },
+      { title: 'Page two', text: 'One line about the related page.', href: '#' },
+      { title: 'Page three', text: 'One line about the related page.', href: '#' },
+    ]}
+  />
+</PageLayout>

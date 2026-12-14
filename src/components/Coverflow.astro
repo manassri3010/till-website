@@ -1,0 +1,208 @@
+---
+/**
+ * Coverflow showcase: one large card in the centre, the others smaller on either side.
+ * Previous/next buttons move the centre; focusing a card's link also brings it to the
+ * centre, so keyboard users never land on an off-centre card. Nothing moves on its own.
+ *
+ * Below 48rem it is a plain horizontal scroll-snap row.
+ */
+import ImagePlaceholder from './ImagePlaceholder.astro';
+import Button from './Button.astro';
+
+type Item = { title: string; text: string; href: string; cta: string; imageLabel?: string };
+
+type Props = {
+  label: string;
+  items: Item[];
+  /** Index of the card that starts in the centre. */
+  start?: number;
+};
+
+const { label, items, start = 0 } = Astro.props;
+---
+
+<div
+  class="coverflow"
+  role="region"
+  aria-roledescription="carousel"
+  aria-label={label}
+  data-coverflow
+  data-active={start}
+>
+  <ul class="coverflow__track" role="list">
+    {items.map((item, i) => (
+      <li class="coverflow__card" data-card style={`--i: ${i}`}>
+        <div class="coverflow__media">
+          <ImagePlaceholder
+            label={item.imageLabel ?? 'Image pending'}
+            alt={item.title}
+            ratio="4/3"
+          />
+        </div>
+        <div class="coverflow__body">
+          <h3 class="coverflow__title">{item.title}</h3>
+          <p class="coverflow__text">{item.text}</p>
+          <Button href={item.href} variant={i === 0 ? 'primary' : 'secondary'}>
+            {item.cta}
+          </Button>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <div class="coverflow__controls">
+    <button type="button" class="coverflow__arrow" data-prev aria-label="Previous">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M18 4L8 14l10 10" fill="none" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    </button>
+    <p class="coverflow__status" aria-live="polite" data-status></p>
+    <button type="button" class="coverflow__arrow" data-next aria-label="Next">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M10 4l10 10-10 10" fill="none" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-coverflow]')) {
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+
+    const setActive = (index: number) => {
+      const active = (index + cards.length) % cards.length;
+      root.dataset.active = String(active);
+      root.style.setProperty('--active', String(active));
+      cards.forEach((card, i) => card.toggleAttribute('data-current', i === active));
+      const title = cards[active].querySelector('h3')?.textContent ?? '';
+      status.textContent = `${active + 1} of ${cards.length}: ${title}`;
+    };
+
+    root
+      .querySelector('[data-prev]')!
+      .addEventListener('click', () => setActive(Number(root.dataset.active) - 1));
+    root
+      .querySelector('[data-next]')!
+      .addEventListener('click', () => setActive(Number(root.dataset.active) + 1));
+    cards.forEach((card, i) => card.addEventListener('focusin', () => setActive(i)));
+
+    setActive(Number(root.dataset.active ?? 0));
+  }
+</script>
+
+<style>
+  .coverflow {
+    --active: 0;
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .coverflow__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80%, 22rem);
+    gap: var(--space-sm);
+    padding: 0 0 var(--space-sm);
+    margin: 0;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .coverflow__card {
+    scroll-snap-align: center;
+    display: grid;
+    align-content: start;
+    background: var(--surface-bg-raised);
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .coverflow__media :global(.placeholder) {
+    border-radius: 0;
+    border-width: 0 0 var(--border-width);
+  }
+
+  .coverflow__body {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: start;
+    padding: var(--space-md);
+  }
+
+  .coverflow__title {
+    font-size: var(--text-2xl);
+    text-transform: uppercase;
+  }
+
+  .coverflow__text {
+    color: var(--surface-text-muted);
+  }
+
+  .coverflow__controls {
+    display: none;
+  }
+
+  /* ---------- Wide: centred coverflow ---------- */
+  @media (min-width: 48rem) {
+    .coverflow__track {
+      position: relative;
+      display: block;
+      height: 34rem;
+      overflow: visible;
+    }
+
+    .coverflow__card {
+      --offset: calc(var(--i) - var(--active));
+      --distance: max(var(--offset), -1 * var(--offset));
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: min(24rem, 40%);
+      translate: calc(-50% + var(--offset) * 88%) calc(var(--distance) * 2.5rem);
+      scale: calc(1 - var(--distance) * 0.2);
+      z-index: calc(10 - var(--distance));
+      transition:
+        translate var(--duration-slow) var(--ease-out-expo),
+        scale var(--duration-slow) var(--ease-out-expo),
+        box-shadow var(--duration-slow) var(--ease-out-expo);
+    }
+
+    .coverflow__card[data-current] {
+      box-shadow: var(--shadow-lg);
+      border-color: var(--surface-accent);
+    }
+
+    .coverflow__controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-lg);
+    }
+
+    .coverflow__arrow {
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      background: none;
+      border: var(--border-width) solid var(--surface-line);
+      border-radius: 50%;
+      color: var(--surface-accent);
+      cursor: pointer;
+      transition: border-color var(--duration-fast) var(--ease-standard);
+    }
+
+    .coverflow__arrow:hover {
+      border-color: var(--surface-accent);
+    }
+
+    .coverflow__status {
+      min-width: 12rem;
+      text-align: center;
+      font-size: var(--text-sm);
+      color: var(--surface-text-muted);
+    }
+  }
+</style>

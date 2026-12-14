@@ -1,0 +1,71 @@
+---
+/**
+ * Labelled text input with hint and error slots. Validation messages come from the
+ * `data-error-*` attributes and are rendered by Form.astro's script.
+ */
+import '../../styles/forms.css';
+
+type Props = {
+  id: string;
+  label: string;
+  name?: string;
+  type?: 'text' | 'email' | 'tel' | 'url' | 'number' | 'date';
+  required?: boolean;
+  autocomplete?: string;
+  inputmode?: 'text' | 'email' | 'tel' | 'numeric' | 'url';
+  hint?: string;
+  /** Message when a required field is empty. */
+  errorRequired?: string;
+  /** Message when the value has the wrong format (e.g. email). */
+  errorFormat?: string;
+  pattern?: string;
+  min?: string;
+  maxlength?: number;
+};
+
+const {
+  id,
+  label,
+  name = id,
+  type = 'text',
+  required = false,
+  autocomplete,
+  inputmode,
+  hint,
+  errorRequired = `Enter your ${label.toLowerCase()}`,
+  errorFormat = `Enter a valid ${label.toLowerCase()}`,
+  pattern,
+  min,
+  maxlength,
+} = Astro.props;
+
+const describedBy = [hint && `${id}-hint`, `${id}-error`].filter(Boolean).join(' ');
+---
+
+<div class="field">
+  <label class="field__label" for={id}>
+    {label}
+    {required && <span class="field__required">(required)</span>}
+  </label>
+  {hint && (
+    <p class="field__hint" id={`${id}-hint`}>
+      {hint}
+    </p>
+  )}
+  <input
+    class="field__control"
+    id={id}
+    name={name}
+    type={type}
+    required={required}
+    autocomplete={autocomplete}
+    inputmode={inputmode}
+    pattern={pattern}
+    min={min}
+    maxlength={maxlength}
+    aria-describedby={describedBy}
+    data-error-required={errorRequired}
+    data-error-format={errorFormat}
+  />
+  <p class="field__error" id={`${id}-error`}></p>
+</div>

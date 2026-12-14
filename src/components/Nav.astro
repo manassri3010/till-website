@@ -1,0 +1,218 @@
+---
+/**
+ * Desktop main navigation with disclosure drop-downs (Products, Platform, Industries).
+ * Keyboard: Enter/Space toggles, Escape closes and returns focus. Hover opens with a short
+ * delay on pointer devices. Hidden below 64rem, where the overlay menu takes over.
+ */
+import { mainNav } from '../data/navigation';
+
+const current = Astro.url.pathname;
+const isCurrent = (href: string) => current === href;
+const inSection = (href: string) => href !== '/' && current.startsWith(href);
+---
+
+<nav class="nav" aria-label="Main">
+  <ul class="nav__list" role="list">
+    {mainNav.map((item, i) =>
+      item.children ? (
+        <li class="nav__item" data-dropdown>
+          <button
+            type="button"
+            class:list={['nav__link', 'nav__trigger', inSection(item.href) && 'is-active']}
+            aria-expanded="false"
+            aria-controls={`nav-panel-${i}`}
+          >
+            {item.label}
+            <svg class="nav__chevron" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
+              <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+          </button>
+          <div class="nav__panel" id={`nav-panel-${i}`} hidden>
+            <ul role="list">
+              {item.children.map((child, j) => (
+                <li>
+                  <a href={child.path} aria-current={isCurrent(child.path) ? 'page' : undefined}>
+                    {j === 0 ? `${child.title} overview` : child.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ) : (
+        <li class="nav__item">
+          <a
+            href={item.href}
+            class:list={['nav__link', inSection(item.href) && 'is-active']}
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      ),
+    )}
+  </ul>
+</nav>
+
+<script>
+  const HOVER_DELAY = 140;
+
+  for (const item of document.querySelectorAll<HTMLElement>('[data-dropdown]')) {
+    const trigger = item.querySelector<HTMLButtonElement>('.nav__trigger')!;
+    const panel = item.querySelector<HTMLElement>('.nav__panel')!;
+    let timer: number | undefined;
+
+    const setOpen = (open: boolean) => {
+      trigger.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      if (open) {
+        // Close sibling drop-downs.
+        for (const other of document.querySelectorAll<HTMLElement>('[data-dropdown]')) {
+          if (other !== item) other.dispatchEvent(new CustomEvent('till:close'));
+        }
+      }
+    };
+
+    item.addEventListener('till:close', () => setOpen(false));
+    trigger.addEventListener('click', () =>
+      setOpen(trigger.getAttribute('aria-expanded') !== 'true'),
+    );
+
+    item.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+
+    item.addEventListener('focusout', (event) => {
+      if (!item.contains(event.relatedTarget as Node | null)) setOpen(false);
+    });
+
+    item.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setOpen(true), HOVER_DELAY);
+    });
+
+    item.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setOpen(false), HOVER_DELAY * 2);
+    });
+  }
+</script>
+
+<style>
+  .nav {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .nav {
+      display: block;
+    }
+  }
+
+  .nav__list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav__item {
+    position: relative;
+  }
+
+  .nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75rem;
+    padding: 0 var(--space-xs);
+    background: none;
+    border: 0;
+    color: var(--surface-text);
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  /* Underline draws in from the left. */
+  .nav__link::after {
+    content: '';
+    position: absolute;
+    left: var(--space-xs);
+    right: var(--space-xs);
+    bottom: 0.55rem;
+    height: 1px;
+    background: var(--surface-accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--duration-base) var(--ease-out-expo);
+  }
+
+  .nav__link:hover::after,
+  .nav__link.is-active::after,
+  .nav__trigger[aria-expanded='true']::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .nav__chevron {
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .nav__trigger[aria-expanded='true'] .nav__chevron {
+    transform: rotate(180deg);
+  }
+
+  .nav__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: var(--z-dropdown);
+    min-width: 15rem;
+    padding: var(--space-xs);
+    background: var(--surface-bg-raised);
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    animation: nav-panel-in var(--duration-base) var(--ease-out-expo);
+  }
+
+  .nav__panel ul {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav__panel a {
+    display: block;
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-md);
+    color: var(--surface-text);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      translate var(--duration-fast) var(--ease-standard);
+  }
+
+  .nav__panel a:hover,
+  .nav__panel a[aria-current='page'] {
+    background: color-mix(in srgb, var(--surface-accent) 14%, transparent);
+    translate: 2px 0;
+  }
+
+  @keyframes nav-panel-in {
+    from {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+</style>

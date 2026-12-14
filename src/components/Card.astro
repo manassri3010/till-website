@@ -1,0 +1,105 @@
+---
+/**
+ * Content card. When `href` is set the whole card is clickable via a stretched link on the
+ * title, so there is still exactly one link per card for screen readers.
+ */
+type Props = {
+  title: string;
+  href?: string;
+  eyebrow?: string;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  /** Tech accent: orange highlight for featured cards. */
+  tech?: boolean;
+  class?: string;
+};
+
+const { title, href, eyebrow, headingLevel = 'h3', tech = false, class: className } = Astro.props;
+const Heading = headingLevel;
+---
+
+<article class:list={['card', tech && 'card--tech', href && 'card--link', className]}>
+  {Astro.slots.has('media') && (
+    <div class="card__media">
+      <slot name="media" />
+    </div>
+  )}
+  <div class="card__body">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <Heading class="card__title">{href ? <a href={href}>{title}</a> : title}</Heading>
+    <div class="card__text">
+      <slot />
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-bg-raised);
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition:
+      transform var(--duration-base) var(--ease-out-expo),
+      box-shadow var(--duration-base) var(--ease-out-expo),
+      border-color var(--duration-base) var(--ease-out-expo);
+  }
+
+  .card--tech {
+    border-top: 2px solid var(--color-tech-accent);
+  }
+
+  .card__media {
+    overflow: hidden;
+  }
+
+  .card__media :global(> *) {
+    transition: transform var(--duration-slow) var(--ease-out-expo);
+  }
+
+  .card__body {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: var(--space-md);
+  }
+
+  .card__title {
+    font-size: var(--text-xl);
+  }
+
+  .card__title a {
+    text-decoration: none;
+  }
+
+  /* Stretched link: the whole card is the click target. */
+  .card--link .card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card__text {
+    color: var(--surface-text-muted);
+  }
+
+  .card--link:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--surface-accent);
+  }
+
+  .card--link:hover .card__media :global(> *) {
+    transform: scale(1.04);
+  }
+
+  .card--link:has(a:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--surface-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .card--link a:focus-visible {
+    outline: none;
+  }
+</style>

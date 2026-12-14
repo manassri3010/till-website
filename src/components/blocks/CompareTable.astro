@@ -1,0 +1,99 @@
+---
+/**
+ * Comparison table: products across the top, attributes down the side. A null value shows a
+ * visible "Pending" placeholder. Scrolls sideways on narrow screens with the first column fixed.
+ */
+type Row = { label: string; values: (string | null)[] };
+
+type Props = {
+  caption: string;
+  columns: { title: string; href?: string }[];
+  rows: Row[];
+};
+
+const { caption, columns, rows } = Astro.props;
+---
+
+<p class="compare__note" aria-hidden="true">
+  {caption}
+</p>
+<div class="compare" role="region" aria-label={caption} tabindex="0">
+  <table class="compare__table">
+    <caption class="visually-hidden">{caption}</caption>
+    <thead>
+      <tr>
+        <td></td>
+        {columns.map((c) => (
+          <th scope="col">{c.href ? <a href={c.href}>{c.title}</a> : c.title}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">{row.label}</th>
+          {row.values.map((v) => (
+            <td>{v ?? <span class="pending">Pending</span>}</td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .compare {
+    overflow-x: auto;
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-lg);
+  }
+
+  .compare__table {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+  }
+
+  /* Visible copy of the caption, outside the scroll area so it wraps on narrow screens. */
+  .compare__note {
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-sm);
+    color: var(--surface-text-muted);
+  }
+
+  .compare thead tr > * {
+    border-top: 0;
+  }
+
+  .compare th,
+  .compare td {
+    padding: var(--space-sm) var(--space-md);
+    border-top: var(--border-width) solid var(--surface-line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .compare thead th {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--font-display-weight);
+    text-transform: uppercase;
+  }
+
+  .compare thead a {
+    text-decoration: none;
+  }
+
+  .compare tbody th {
+    position: sticky;
+    left: 0;
+    background: var(--surface-bg-raised);
+    font-weight: 500;
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+  }
+
+  .compare td {
+    color: var(--surface-text-muted);
+  }
+</style>

@@ -1,0 +1,24 @@
+---
+/**
+ * DEV ONLY: preview of the long-read layout used by legal pages and policies. Not part of
+ * the sitemap: noindex, not in navigation, excluded from the XML sitemap.
+ */
+import LongReadLayout from '../../layouts/LongReadLayout.astro';
+---
+
+<LongReadLayout
+  title="Long-read layout"
+  description="Internal preview of the long-read layout. Not a public page."
+  intro="Light surface, notice banner, contents list and placeholder sections."
+  sections={[
+    { id: 'first', title: 'First section' },
+    { id: 'second', title: 'Second section' },
+    { id: 'third', title: 'Third section' },
+  ]}
+  noindex
+>
+  <p slot="first">
+    Demo paragraph to show body text in the long-read layout. Real pages leave sections empty so
+    they show a visible placeholder until approved wording arrives.
+  </p>
+</LongReadLayout>
