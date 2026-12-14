@@ -1,0 +1,37 @@
+---
+/**
+ * Inner page layout: breadcrumbs above the content and the CTA block below it
+ *.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+
+type Props = {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  surface?: 'dark' | 'light';
+  /** Hide the bottom CTA block (e.g. on form pages that are themselves the CTA). */
+  hideCta?: boolean;
+};
+
+const { hideCta = false, surface = 'light', ...rest } = Astro.props;
+---
+
+<BaseLayout surface={surface} {...rest}>
+  <div class={`page-breadcrumbs surface-${surface}`}>
+    <div class="container">
+      <Breadcrumbs />
+    </div>
+  </div>
+  <slot />
+  {!hideCta && <CtaBlock />}
+</BaseLayout>
+
+<style>
+  /* Transparent: the body already carries the same surface (and texture on dark pages). */
+  .page-breadcrumbs {
+    padding-top: var(--space-md);
+  }
+</style>

@@ -1,0 +1,1641 @@
+---
+/**
+ * Interactive kiosk demo (carried over from the earlier build; restyled for Till in Phase 4): a pretend self-service kiosk on the page that
+ * visitors tap through: welcome, menu, item options, order, tip, pay, confirmed.
+ *
+ * Runs entirely in the browser. Nothing is sent, stored or charged. Sample menu with
+ * example prices for a made-up venue (src/data/kiosk-demo.ts).
+ *
+ * Made to be noticed: the section sits on the light surface between dark
+ * ones, the kiosk tilts up into place as it scrolls in, and a "Tap to try" hint with three
+ * ripples around the start button plays once it is in view (under five seconds, so no pause
+ * control is needed). The hint goes away as soon as the kiosk is used. Reduced motion: no
+ * tilt or ripples, the hint simply shows.
+ *
+ * Accessibility: each screen change moves focus to the new screen's heading, a progress
+ * list marks the current step, and a live region confirms changes to the order. Nothing
+ * moves on its own; the one pulse on the pay screen stops after three beats and is off for
+ * reduced motion. Without JavaScript only the welcome screen shows, with a note.
+ */
+import Button from './Button.astro';
+import BracketLink from './BracketLink.astro';
+import KioskIcon from './KioskIcon.astro';
+import { kioskMenu, kioskTipPresets, kioskVenue } from '../data/kiosk-demo';
+import { primaryCta, salesCta } from '../data/navigation';
+
+type Props = { id: string };
+const { id } = Astro.props;
+const headingId = `${id}-heading`;
+
+const items = kioskMenu.flatMap((c) => c.items);
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const money = (cents: number) => usd.format(cents / 100);
+
+const steps = ['Choose', 'Customize', 'Review', 'Tip', 'Pay'];
+---
+
+<section id={id} class="kiosk-demo surface-light" aria-labelledby={headingId} data-kiosk-demo>
+  <div class="container kiosk-demo__inner">
+    <div class="kiosk-demo__side" data-reveal>
+      <p class="kiosk-demo__badge">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v3.5c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L9 13.5" />
+        </svg>
+        Interactive demo
+      </p>
+      <h2 id={headingId} class="heading-caps kiosk-demo__heading">
+        Try it <span class="script-accent kiosk-demo__script">yourself</span>
+      </h2>
+
+      <div class="kiosk-demo__intro" data-kiosk-intro>
+        <p class="kiosk-demo__text">
+          Place a sample order the way your guests would: choose, add a tip and pay. Nothing is sent
+          and no card is needed.
+        </p>
+      </div>
+      <div class="kiosk-demo__intro" data-kiosk-outro hidden>
+        <p class="kiosk-demo__text">
+          <strong>That is the customer side.</strong> Behind it, every order lands in the same Till
+          dashboard as your counter and your online store.
+        </p>
+        <div class="kiosk-demo__cta">
+          <Button href={primaryCta.href}>{primaryCta.label}</Button>
+          <Button href={salesCta.href} variant="secondary">
+            {salesCta.label}
+          </Button>
+        </div>
+      </div>
+
+      <ol class="kiosk-demo__steps" role="list" aria-label="Demo steps" data-kiosk-steps>
+        {steps.map((s, i) => (
+          <li data-kiosk-step>
+            <span class="kiosk-demo__step-number" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            {s}
+          </li>
+        ))}
+      </ol>
+
+      <div class="kiosk-demo__actions">
+        <Button variant="secondary" data-kiosk-action="reset">
+          Start again
+        </Button>
+        <BracketLink href={salesCta.href}>{salesCta.label}</BracketLink>
+      </div>
+      <noscript>
+        <p class="kiosk-demo__text">Turn on JavaScript to try the demo.</p>
+      </noscript>
+    </div>
+
+    <div class="kiosk-demo__device" data-kiosk-device>
+      <span class="kiosk-demo__glow" aria-hidden="true"></span>
+      <div class="kiosk" role="region" aria-label="Kiosk demo" data-kiosk>
+        <div class="kiosk__screen surface-light">
+          <div class="kiosk__bar">
+            <button type="button" class="kiosk__link" data-kiosk-back hidden>
+              <span aria-hidden="true">‹</span> Back
+            </button>
+            <span class="kiosk__venue" data-kiosk-venue>
+              {kioskVenue}
+            </span>
+            <button type="button" class="kiosk__link" data-kiosk-action="reset" hidden>
+              Start over
+            </button>
+          </div>
+
+          <!-- 1. Welcome -->
+          <div class="kiosk__view kiosk__view--center" data-screen="welcome">
+            <div class="kiosk__hero-icons" aria-hidden="true">
+              <KioskIcon name="burger" />
+              <KioskIcon name="hot-drink" />
+              <KioskIcon name="fries" />
+            </div>
+            <h3 class="kiosk__title kiosk__title--large" tabindex="-1">
+              Order here
+            </h3>
+            <p class="kiosk__muted">Skip the line. Order and pay in a few taps.</p>
+            <div class="kiosk__start">
+              <span class="kiosk-demo__hint" aria-hidden="true" data-kiosk-hint>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v3.5c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L9 13.5" />
+                </svg>
+                Tap to try
+              </span>
+              <button type="button" class="kiosk__btn kiosk__btn--start" data-kiosk-action="start">
+                Tap to start
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Menu -->
+          <div class="kiosk__view" data-screen="menu" hidden>
+            <div class="kiosk__body">
+              <h3 class="visually-hidden" tabindex="-1">
+                Menu
+              </h3>
+              <div class="kiosk__tabs" role="group" aria-label="Menu sections">
+                {kioskMenu.map((c, i) => (
+                  <button
+                    type="button"
+                    class="kiosk__tab"
+                    aria-pressed={i === 0 ? 'true' : 'false'}
+                    data-kiosk-category={c.id}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+              <p class="kiosk__tag">Example prices</p>
+              {kioskMenu.map((c, i) => (
+                <ul
+                  class="kiosk__grid"
+                  role="list"
+                  aria-label={c.label}
+                  data-kiosk-panel={c.id}
+                  hidden={i !== 0}
+                >
+                  {c.items.map((item) => (
+                    <li>
+                      <button type="button" class="kiosk__card" data-kiosk-item={item.id}>
+                        <span class="kiosk__card-icon">
+                          <KioskIcon name={item.icon} />
+                        </span>
+                        <span class="kiosk__card-name">{item.name}</span>
+                        <span class="kiosk__muted">{money(item.price)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+            <div class="kiosk__foot">
+              <span class="kiosk__summary" data-kiosk-summary>
+                Your order is empty
+              </span>
+              <button type="button" class="kiosk__btn" data-kiosk-action="order">
+                View order
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Item options: one form per item, shown one at a time -->
+          <div class="kiosk__view" data-screen="item" hidden>
+            {items.map((item) => (
+              <form class="kiosk__item" data-kiosk-form={item.id} data-price={item.price} hidden>
+                <div class="kiosk__body">
+                  <div class="kiosk__item-icon">
+                    <KioskIcon name={item.icon} />
+                  </div>
+                  <div class="kiosk__row">
+                    <h3 class="kiosk__title" tabindex="-1">
+                      {item.name}
+                    </h3>
+                    <span class="kiosk__muted">{money(item.price)}</span>
+                  </div>
+                  {item.choice && (
+                    <fieldset class="kiosk__group">
+                      <legend class="kiosk__legend">{item.choice.label}</legend>
+                      {item.choice.options.map((o, i) => (
+                        <label class="kiosk__option">
+                          <input
+                            type="radio"
+                            name={`${item.id}-choice`}
+                            value={o.id}
+                            data-label={o.label}
+                            data-price={o.price}
+                            checked={i === 0}
+                          />
+                          <span>{o.label}</span>
+                          <span class="kiosk__muted">+{money(o.price)}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  )}
+                  {item.extras && (
+                    <fieldset class="kiosk__group">
+                      <legend class="kiosk__legend">Extras</legend>
+                      {item.extras.map((o) => (
+                        <label class="kiosk__option">
+                          <input
+                            type="checkbox"
+                            name={`${item.id}-extras`}
+                            value={o.id}
+                            data-label={o.label}
+                            data-price={o.price}
+                          />
+                          <span>{o.label}</span>
+                          <span class="kiosk__muted">+{money(o.price)}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  )}
+                </div>
+                <div class="kiosk__foot">
+                  <div class="kiosk__stepper" role="group" aria-label="Quantity">
+                    <button type="button" data-kiosk-qty="-1" aria-label="One fewer">
+                      −
+                    </button>
+                    <output data-kiosk-qty-value aria-live="polite">
+                      1
+                    </output>
+                    <button type="button" data-kiosk-qty="1" aria-label="One more">
+                      +
+                    </button>
+                  </div>
+                  <button type="submit" class="kiosk__btn">
+                    Add · <span data-kiosk-item-total>{money(item.price)}</span>
+                  </button>
+                </div>
+              </form>
+            ))}
+          </div>
+
+          <!-- 4. Your order -->
+          <div class="kiosk__view" data-screen="order" hidden>
+            <div class="kiosk__body">
+              <h3 class="kiosk__title" tabindex="-1">
+                Your order
+              </h3>
+              <ul class="kiosk__lines" role="list" data-kiosk-lines></ul>
+              <p class="kiosk__muted" data-kiosk-empty>
+                Your order is empty.
+              </p>
+            </div>
+            <div class="kiosk__total">
+              <span>Total</span>
+              <span data-kiosk-subtotal>$0.00</span>
+            </div>
+            <div class="kiosk__foot">
+              <button type="button" class="kiosk__btn kiosk__btn--ghost" data-kiosk-action="menu">
+                Add more
+              </button>
+              <button
+                type="button"
+                class="kiosk__btn"
+                data-kiosk-action="tip"
+                data-kiosk-needs-items
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+
+          <!-- 5. Tip -->
+          <div class="kiosk__view" data-screen="tip" hidden>
+            <div class="kiosk__body">
+              <h3 class="kiosk__title kiosk__title--large kiosk__center" tabindex="-1">
+                Add a tip?
+              </h3>
+              <p class="kiosk__muted kiosk__center">
+                Order total <span data-kiosk-tip-base>$0.00</span>
+              </p>
+              <div class="kiosk__tips" role="group" aria-label="Tip">
+                {kioskTipPresets.map((pct) => (
+                  <button
+                    type="button"
+                    class="kiosk__tip"
+                    aria-pressed="false"
+                    data-kiosk-tip={pct}
+                  >
+                    <span class="kiosk__tip-pct">{pct}%</span>
+                    <span class="kiosk__muted" data-kiosk-tip-amount={pct}>
+                      $0.00
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                class="kiosk__option kiosk__option--button"
+                aria-pressed="false"
+                data-kiosk-tip="custom"
+              >
+                Custom amount
+              </button>
+              <div class="kiosk__custom" data-kiosk-custom hidden>
+                <label for={`${id}-custom-tip`}>Tip amount in dollars</label>
+                <input
+                  id={`${id}-custom-tip`}
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="0.00"
+                  data-kiosk-custom-input
+                />
+              </div>
+              <button
+                type="button"
+                class="kiosk__option kiosk__option--button"
+                aria-pressed="false"
+                data-kiosk-tip="0"
+              >
+                No tip
+              </button>
+            </div>
+            <div class="kiosk__foot">
+              <span class="kiosk__summary" data-kiosk-grand-total>
+                $0.00
+              </span>
+              <button type="button" class="kiosk__btn" data-kiosk-action="pay">
+                Continue to pay
+              </button>
+            </div>
+          </div>
+
+          <!-- 6. Pay -->
+          <div class="kiosk__view kiosk__view--center" data-screen="pay" hidden>
+            <div class="kiosk__ring" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="8" y="14" width="32" height="21" rx="3" />
+                <path d="M8 20h32M13 29h8" />
+              </svg>
+            </div>
+            <h3 class="kiosk__title kiosk__title--large" tabindex="-1">
+              Tap your card
+            </h3>
+            <p class="kiosk__muted">
+              Amount <span data-kiosk-pay-total>$0.00</span>. This is a demo, so no card is needed.
+            </p>
+            <button type="button" class="kiosk__btn kiosk__btn--wide" data-kiosk-action="paid">
+              Tap here to pay (demo)
+            </button>
+          </div>
+
+          <!-- 7. Confirmed -->
+          <div class="kiosk__view kiosk__view--center" data-screen="done" hidden>
+            <div class="kiosk__tick" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </div>
+            <h3 class="kiosk__title kiosk__title--large" tabindex="-1">
+              Order <span data-kiosk-number>#042</span>
+            </h3>
+            <p class="kiosk__muted">Thank you. We'll call your number when it's ready.</p>
+            <button type="button" class="kiosk__btn kiosk__btn--wide" data-kiosk-action="reset">
+              Start again
+            </button>
+          </div>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-kiosk-announce></p>
+      </div>
+      <span class="kiosk-demo__stand" aria-hidden="true"></span>
+      <p class="kiosk-demo__note">
+        Interactive demo. Sample menu with example prices, not the final kiosk software.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  type Screen = 'welcome' | 'menu' | 'item' | 'order' | 'tip' | 'pay' | 'done';
+  type Line = { key: string; name: string; detail: string; unit: number; qty: number };
+
+  /** Progress step for each screen (index into the side list); done marks every step. */
+  const stepFor: Record<Screen, number> = {
+    welcome: -1,
+    menu: 0,
+    item: 1,
+    order: 2,
+    tip: 3,
+    pay: 4,
+    done: 5,
+  };
+  const backTo: Partial<Record<Screen, Screen>> = {
+    item: 'menu',
+    order: 'menu',
+    tip: 'order',
+    pay: 'tip',
+  };
+
+  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const money = (cents: number) => usd.format(cents / 100);
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const section of document.querySelectorAll<HTMLElement>('.kiosk-demo')) {
+    const kiosk = section.querySelector<HTMLElement>('[data-kiosk]')!;
+    const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = section) =>
+      root.querySelector<T>(sel)!;
+    const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = section) => [
+      ...root.querySelectorAll<T>(sel),
+    ];
+
+    const screens = $$('[data-screen]', kiosk);
+    const stepItems = $$('[data-kiosk-step]');
+    const back = $<HTMLButtonElement>('[data-kiosk-back]', kiosk);
+    const barReset = $<HTMLButtonElement>('.kiosk__bar [data-kiosk-action="reset"]', kiosk);
+    const venue = $('[data-kiosk-venue]', kiosk);
+    const announcer = $('[data-kiosk-announce]', kiosk);
+
+    let current: Screen = 'welcome';
+    let lines: Line[] = [];
+    let openForm: HTMLFormElement | null = null;
+
+    const subtotal = () => lines.reduce((sum, l) => sum + l.unit * l.qty, 0);
+    const count = () => lines.reduce((sum, l) => sum + l.qty, 0);
+    const announce = (text: string) => {
+      // Clear first so the same message is read again if repeated.
+      announcer.textContent = '';
+      requestAnimationFrame(() => (announcer.textContent = text));
+    };
+
+    const show = (next: Screen, { focus = true } = {}) => {
+      current = next;
+      for (const s of screens) s.hidden = s.dataset.screen !== next;
+      back.hidden = !backTo[next];
+      venue.hidden = Boolean(backTo[next]);
+      barReset.hidden = next === 'welcome' || next === 'done';
+
+      const step = stepFor[next];
+      stepItems.forEach((li, i) => {
+        li.toggleAttribute('data-done', i < step);
+        if (i === step) li.setAttribute('aria-current', 'step');
+        else li.removeAttribute('aria-current');
+      });
+      $('[data-kiosk-intro]').hidden = next === 'done';
+      $('[data-kiosk-outro]').hidden = next !== 'done';
+
+      if (focus) {
+        const scope = next === 'item' && openForm ? openForm : $(`[data-screen="${next}"]`, kiosk);
+        $('[tabindex="-1"]', scope).focus({ preventScroll: true });
+      }
+    };
+
+    /* ---------- Order ---------- */
+    const renderOrder = () => {
+      const list = $('[data-kiosk-lines]', kiosk);
+      list.replaceChildren(
+        ...lines.map((line) => {
+          const li = document.createElement('li');
+          li.className = 'kiosk__line';
+          const name = document.createElement('span');
+          name.className = 'kiosk__line-name';
+          name.textContent = line.name;
+          if (line.detail) {
+            const small = document.createElement('small');
+            small.textContent = line.detail;
+            name.append(small);
+          }
+          const stepper = document.createElement('span');
+          stepper.className = 'kiosk__stepper';
+          stepper.setAttribute('role', 'group');
+          stepper.setAttribute('aria-label', `${line.name} quantity`);
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.textContent = '−';
+          minus.setAttribute('aria-label', `One fewer ${line.name}`);
+          minus.dataset.line = line.key;
+          minus.dataset.delta = '-1';
+          const qty = document.createElement('span');
+          qty.textContent = String(line.qty);
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.textContent = '+';
+          plus.setAttribute('aria-label', `One more ${line.name}`);
+          plus.dataset.line = line.key;
+          plus.dataset.delta = '1';
+          stepper.append(minus, qty, plus);
+          const price = document.createElement('span');
+          price.className = 'kiosk__line-price';
+          price.textContent = money(line.unit * line.qty);
+          li.append(name, stepper, price);
+          return li;
+        }),
+      );
+      const total = subtotal();
+      $('[data-kiosk-empty]', kiosk).hidden = lines.length > 0;
+      $('[data-kiosk-subtotal]', kiosk).textContent = money(total);
+      for (const btn of $$<HTMLButtonElement>('[data-kiosk-needs-items]', kiosk)) {
+        btn.disabled = lines.length === 0;
+      }
+      const n = count();
+      $('[data-kiosk-summary]', kiosk).textContent = n
+        ? `${n} ${n === 1 ? 'item' : 'items'} · ${money(total)}`
+        : 'Your order is empty';
+    };
+
+    $('[data-kiosk-lines]', kiosk).addEventListener('click', (event) => {
+      const btn = (event.target as Element).closest<HTMLButtonElement>('button[data-line]');
+      if (!btn) return;
+      const line = lines.find((l) => l.key === btn.dataset.line);
+      if (!line) return;
+      line.qty += Number(btn.dataset.delta);
+      const removed = line.qty === 0;
+      if (removed) lines = lines.filter((l) => l !== line);
+      renderOrder();
+      announce(
+        removed
+          ? `${line.name} removed. Total ${money(subtotal())}.`
+          : `${line.name}: ${line.qty}. Total ${money(subtotal())}.`,
+      );
+      // Keep focus on the same control, or the heading if that line is gone.
+      const same = kiosk.querySelector<HTMLButtonElement>(
+        `button[data-line="${line.key}"][data-delta="${btn.dataset.delta}"]`,
+      );
+      (same ?? $('[data-screen="order"] [tabindex="-1"]', kiosk)).focus();
+    });
+
+    /* ---------- Item options ---------- */
+    const formTotal = (form: HTMLFormElement) => {
+      const picked = $$<HTMLInputElement>('input:checked', form);
+      const unit =
+        Number(form.dataset.price) + picked.reduce((s, i) => s + Number(i.dataset.price), 0);
+      const qty = Number($('[data-kiosk-qty-value]', form).textContent);
+      return { unit, qty, picked };
+    };
+    const refreshForm = (form: HTMLFormElement) => {
+      const { unit, qty } = formTotal(form);
+      $('[data-kiosk-item-total]', form).textContent = money(unit * qty);
+    };
+
+    for (const form of $$<HTMLFormElement>('[data-kiosk-form]', kiosk)) {
+      form.addEventListener('change', () => refreshForm(form));
+      form.addEventListener('click', (event) => {
+        const btn = (event.target as Element).closest<HTMLButtonElement>('[data-kiosk-qty]');
+        if (!btn) return;
+        const out = $('[data-kiosk-qty-value]', form);
+        out.textContent = String(
+          Math.min(9, Math.max(1, Number(out.textContent) + Number(btn.dataset.kioskQty))),
+        );
+        refreshForm(form);
+      });
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const { unit, qty, picked } = formTotal(form);
+        const name = $('h3', form).textContent!.trim();
+        // The default choice ("On its own", "Regular") is not worth repeating on the order.
+        const shown = picked.filter((i) => !(i.type === 'radio' && Number(i.dataset.price) === 0));
+        const detail = shown.map((i) => i.dataset.label).join(', ');
+        const key = [form.dataset.kioskForm, ...picked.map((i) => i.value)].join(':');
+        const existing = lines.find((l) => l.key === key);
+        if (existing) existing.qty += qty;
+        else lines.push({ key, name, detail, unit, qty });
+        renderOrder();
+        show('menu');
+        announce(`${qty} ${name} added. ${$('[data-kiosk-summary]', kiosk).textContent}.`);
+      });
+    }
+
+    const openItem = (itemId: string) => {
+      for (const form of $$<HTMLFormElement>('[data-kiosk-form]', kiosk)) {
+        const match = form.dataset.kioskForm === itemId;
+        form.hidden = !match;
+        if (match) {
+          form.reset();
+          $('[data-kiosk-qty-value]', form).textContent = '1';
+          refreshForm(form);
+          openForm = form;
+        }
+      }
+      show('item');
+    };
+
+    /* ---------- Menu ---------- */
+    for (const tab of $$<HTMLButtonElement>('[data-kiosk-category]', kiosk)) {
+      tab.addEventListener('click', () => {
+        for (const t of $$('[data-kiosk-category]', kiosk)) {
+          t.setAttribute('aria-pressed', String(t === tab));
+        }
+        for (const panel of $$('[data-kiosk-panel]', kiosk)) {
+          panel.hidden = panel.dataset.kioskPanel !== tab.dataset.kioskCategory;
+        }
+      });
+    }
+    for (const card of $$<HTMLButtonElement>('[data-kiosk-item]', kiosk)) {
+      card.addEventListener('click', () => openItem(card.dataset.kioskItem!));
+    }
+
+    /* ---------- Tip ---------- */
+    const tipButtons = $$<HTMLButtonElement>('[data-kiosk-tip]', kiosk);
+    const custom = $('[data-kiosk-custom]', kiosk);
+    const customInput = $<HTMLInputElement>('[data-kiosk-custom-input]', kiosk);
+
+    /** Tip in cents, worked out from the current choice so it follows order changes. */
+    const tipCents = () => {
+      const pressed = tipButtons.find((b) => b.getAttribute('aria-pressed') === 'true');
+      const value = pressed?.dataset.kioskTip;
+      if (!value) return 0;
+      if (value === 'custom') {
+        return Math.round(Math.max(0, Number.parseFloat(customInput.value) || 0) * 100);
+      }
+      return Math.round((subtotal() * Number(value)) / 100);
+    };
+    const refreshTip = () => {
+      const base = subtotal();
+      $('[data-kiosk-tip-base]', kiosk).textContent = money(base);
+      for (const el of $$('[data-kiosk-tip-amount]', kiosk)) {
+        el.textContent = money(Math.round((base * Number(el.dataset.kioskTipAmount)) / 100));
+      }
+      const total = money(base + tipCents());
+      $('[data-kiosk-grand-total]', kiosk).textContent = `Total ${total}`;
+      $('[data-kiosk-pay-total]', kiosk).textContent = total;
+    };
+    const selectTip = (btn: HTMLButtonElement) => {
+      for (const b of tipButtons) b.setAttribute('aria-pressed', String(b === btn));
+      const isCustom = btn.dataset.kioskTip === 'custom';
+      custom.hidden = !isCustom;
+      if (isCustom) customInput.focus();
+      refreshTip();
+    };
+    for (const btn of tipButtons) btn.addEventListener('click', () => selectTip(btn));
+    customInput.addEventListener('input', refreshTip);
+
+    /* ---------- Navigation ---------- */
+    const reset = () => {
+      lines = [];
+      openForm = null;
+      renderOrder();
+      for (const b of tipButtons) b.setAttribute('aria-pressed', 'false');
+      custom.hidden = true;
+      customInput.value = '';
+      $<HTMLButtonElement>('[data-kiosk-category]', kiosk).click();
+      show('welcome');
+    };
+
+    let paying = false;
+    const pay = (btn: HTMLButtonElement) => {
+      if (paying) return;
+      paying = true;
+      btn.disabled = true;
+      btn.textContent = 'Processing…';
+      announce('Processing payment.');
+      window.setTimeout(
+        () => {
+          $('[data-kiosk-number]', kiosk).textContent =
+            `#${String(Math.floor(Math.random() * 900) + 100)}`;
+          btn.disabled = false;
+          btn.textContent = 'Tap here to pay (demo)';
+          paying = false;
+          show('done');
+        },
+        reducedMotion() ? 300 : 1400,
+      );
+    };
+
+    section.addEventListener('click', (event) => {
+      const btn = (event.target as Element).closest<HTMLButtonElement>('[data-kiosk-action]');
+      if (!btn) return;
+      switch (btn.dataset.kioskAction) {
+        case 'start':
+        case 'menu':
+          show('menu');
+          break;
+        case 'order':
+          show('order');
+          break;
+        case 'tip':
+          refreshTip();
+          show('tip');
+          break;
+        case 'pay':
+          // No choice, or a custom tip left empty, counts as no tip.
+          refreshTip();
+          show('pay');
+          break;
+        case 'paid':
+          pay(btn);
+          break;
+        case 'reset':
+          reset();
+          break;
+      }
+    });
+    back.addEventListener('click', () => {
+      const target = backTo[current];
+      if (target) show(target);
+    });
+
+    // The whole welcome screen is one big target, like a real kiosk.
+    $('[data-screen="welcome"]', kiosk).addEventListener('click', (event) => {
+      if ((event.target as Element).closest('button')) return;
+      show('menu');
+    });
+
+    // Once the kiosk is used, the "Tap to try" hint has done its job.
+    const hint = $('[data-kiosk-hint]', kiosk);
+    const dismissHint = () => {
+      hint.hidden = true;
+      section.classList.remove('is-hinting');
+    };
+    kiosk.addEventListener('click', dismissHint, { once: true });
+    kiosk.addEventListener('keydown', dismissHint, { once: true });
+
+    section.classList.add('is-ready');
+    renderOrder();
+    show('welcome', { focus: false });
+    initMotion(section, () => !hint.hidden);
+  }
+
+  /*
+   * Motion: the kiosk tilts up into place, scrubbed to scroll, and once it
+   * is mostly in view the hint pops in and the start button ripples three times (about four
+   * seconds, once per visit to the section). Off for reduced motion.
+   */
+  function initMotion(section: HTMLElement, hintActive: () => boolean) {
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const device = section.querySelector<HTMLElement>('[data-kiosk-device]')!;
+      gsap.fromTo(
+        device.querySelector('.kiosk'),
+        { yPercent: 18, rotateX: 22, rotateZ: -3, scale: 0.9, opacity: 0.4 },
+        {
+          yPercent: 0,
+          rotateX: 0,
+          rotateZ: 0,
+          scale: 1,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: device, start: 'top 95%', end: 'top 35%', scrub: 0.6 },
+        },
+      );
+      gsap.fromTo(
+        device.querySelector('.kiosk-demo__glow'),
+        { scale: 0.4, opacity: 0 },
+        {
+          scale: 1,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: device, start: 'top 80%', end: 'top 30%', scrub: 0.6 },
+        },
+      );
+
+      let timer = 0;
+      const hint = () => {
+        if (!hintActive()) return;
+        section.classList.remove('is-hinting');
+        // Restart the CSS animations on a fresh frame.
+        requestAnimationFrame(() => section.classList.add('is-hinting'));
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => section.classList.remove('is-hinting'), 4500);
+      };
+      ScrollTrigger.create({
+        trigger: device,
+        start: 'top 45%',
+        end: 'bottom 20%',
+        onEnter: hint,
+        onEnterBack: hint,
+      });
+      return () => window.clearTimeout(timer);
+    });
+  }
+</script>
+
+<style>
+  .kiosk-demo {
+    padding-block: var(--space-section);
+    background: var(--surface-bg);
+    color: var(--surface-text);
+    /* The decorative glow must not widen the page. */
+    overflow-x: clip;
+  }
+
+  .kiosk-demo__inner {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  /* ---------- Side copy ---------- */
+  .kiosk-demo__side {
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+  }
+
+  .kiosk-demo__heading {
+    display: grid;
+  }
+
+  .kiosk-demo__script {
+    margin-top: -0.3em;
+    font-size: 1em;
+    rotate: -5deg;
+    /* Bright orange is too faint for text on white; the script stays in ink here. */
+    color: var(--surface-text);
+  }
+
+  .kiosk-demo__intro {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .kiosk-demo__intro[hidden] {
+    display: none;
+  }
+
+  .kiosk-demo__text {
+    max-width: 32ch;
+    color: var(--surface-text-muted);
+  }
+
+  .kiosk-demo__text strong {
+    color: var(--surface-text);
+    font-weight: 500;
+  }
+
+  .kiosk-demo__cta,
+  .kiosk-demo__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  .kiosk-demo__steps {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    color: var(--surface-text-muted);
+  }
+
+  .kiosk-demo__steps li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .kiosk-demo__step-number {
+    width: 1.75rem;
+    font-size: var(--text-xs);
+    color: var(--surface-text-muted);
+  }
+
+  .kiosk-demo__steps li[aria-current='step'] {
+    color: var(--surface-text);
+    font-weight: 500;
+  }
+
+  .kiosk-demo__steps li[data-done]::after {
+    content: '✓';
+    color: var(--surface-text);
+  }
+
+  /* ---------- Device frame ---------- */
+  .kiosk-demo__device {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    perspective: 1200px;
+  }
+
+  /* Soft orange light behind the kiosk (decoration only). */
+  .kiosk-demo__glow {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    z-index: -1;
+    width: min(150%, 44rem);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--surface-accent) 45%, transparent) 0%,
+      transparent 65%
+    );
+    pointer-events: none;
+  }
+
+  /* ---------- "Interactive demo" badge and "Tap to try" hint ---------- */
+  .kiosk-demo__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-3xs) var(--space-sm) var(--space-3xs) var(--space-xs);
+    border: var(--border-width) solid var(--surface-text);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+
+  .kiosk-demo__badge svg,
+  .kiosk-demo__hint svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .kiosk__start {
+    position: relative;
+    display: grid;
+    width: min(100%, 16rem);
+    margin-top: var(--space-lg);
+  }
+
+  .kiosk__start .kiosk__btn {
+    min-height: 3.25rem;
+  }
+
+  /* Sits on the top-right corner of the start button, pointing at it. */
+  .kiosk-demo__hint {
+    position: absolute;
+    bottom: calc(100% - 0.6rem);
+    right: -0.5rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-sm);
+    border-radius: var(--radius-pill);
+    background: var(--color-dark-bg);
+    color: var(--color-dark-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    pointer-events: none;
+  }
+
+  .kiosk-demo__hint[hidden] {
+    display: none;
+  }
+
+  .kiosk__btn--start {
+    position: relative;
+  }
+
+  .kiosk__btn--start::before,
+  .kiosk__btn--start::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--surface-button-bg);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .kiosk {
+    width: 100%;
+    max-width: 24rem;
+    padding: var(--space-xs) var(--space-xs) var(--space-lg);
+    background: var(--color-dark-bg-raised);
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: calc(var(--radius-lg) * 1.6);
+    box-shadow: var(--shadow-lg);
+    position: relative;
+  }
+
+  /* Home-button notch */
+  .kiosk::after {
+    content: '';
+    position: absolute;
+    bottom: calc(var(--space-lg) / 2 - 3px);
+    left: 50%;
+    width: 2.5rem;
+    height: 6px;
+    translate: -50% 0;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--surface-text-muted) 40%, transparent);
+  }
+
+  .kiosk-demo__stand {
+    display: none;
+  }
+
+  .kiosk-demo__note {
+    max-width: 30rem;
+    margin-top: var(--space-sm);
+    font-size: var(--text-sm);
+    text-align: center;
+    color: var(--surface-text-muted);
+  }
+
+  /* ---------- Screen ---------- */
+  .kiosk__screen {
+    display: flex;
+    flex-direction: column;
+    height: min(38rem, 82svh);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface-bg);
+    color: var(--surface-text);
+    font-size: var(--text-sm);
+  }
+
+  .kiosk__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    min-height: 3rem;
+    padding: 0 var(--space-sm);
+    border-bottom: var(--border-width) solid var(--surface-line);
+  }
+
+  .kiosk__venue {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+  }
+
+  .kiosk__link {
+    min-height: 2.75rem;
+    padding: 0 var(--space-2xs);
+    background: none;
+    border: 0;
+    color: var(--surface-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .kiosk__link[data-kiosk-action='reset'] {
+    margin-left: auto;
+  }
+
+  .kiosk__view {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kiosk__view[hidden],
+  .kiosk__item[hidden] {
+    display: none;
+  }
+
+  .kiosk__view--center {
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    text-align: center;
+  }
+
+  .kiosk__item {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kiosk__body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-sm);
+    overflow-y: auto;
+  }
+
+  .kiosk__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    border-top: var(--border-width) solid var(--surface-line);
+  }
+
+  .kiosk__foot .kiosk__btn {
+    flex: 1;
+  }
+
+  .kiosk__summary {
+    flex: 1;
+  }
+
+  .kiosk__title {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+
+  .kiosk__title--large {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--font-display-weight);
+    line-height: 1.05;
+  }
+
+  .kiosk__title:focus {
+    outline: none;
+  }
+
+  .kiosk__center {
+    text-align: center;
+  }
+
+  .kiosk__muted {
+    color: var(--surface-text-muted);
+  }
+
+  .kiosk__row,
+  .kiosk__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-xs);
+  }
+
+  .kiosk__total {
+    padding: var(--space-xs) var(--space-sm);
+    border-top: var(--border-width) solid var(--surface-line);
+    font-weight: 500;
+  }
+
+  /* ---------- Buttons ---------- */
+  .kiosk__btn {
+    min-height: 2.75rem;
+    padding: var(--space-2xs) var(--space-sm);
+    background: var(--surface-button-bg);
+    color: var(--surface-button-text);
+    border: var(--border-width) solid var(--surface-button-bg);
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .kiosk__btn:hover {
+    opacity: 0.88;
+  }
+
+  .kiosk__btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .kiosk__btn--ghost {
+    background: none;
+    color: var(--surface-text);
+    border-color: var(--surface-text);
+  }
+
+  .kiosk__btn--wide {
+    width: min(100%, 16rem);
+    min-height: 3.25rem;
+    margin-top: var(--space-xs);
+  }
+
+  .kiosk :focus-visible {
+    outline: 2px solid var(--surface-focus);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Welcome ---------- */
+  .kiosk__hero-icons {
+    display: grid;
+    grid-template-columns: repeat(3, 4.5rem);
+    gap: var(--space-xs);
+    margin-bottom: var(--space-sm);
+    color: var(--surface-text);
+  }
+
+  .kiosk__hero-icons :global(svg:nth-child(2)) {
+    translate: 0 -0.75rem;
+  }
+
+  /* ---------- Menu ---------- */
+  .kiosk__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .kiosk__tab {
+    min-height: 2.75rem;
+    padding: 0 var(--space-sm);
+    background: none;
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-pill);
+    color: var(--surface-text);
+    cursor: pointer;
+  }
+
+  .kiosk__tab[aria-pressed='true'] {
+    background: var(--surface-button-bg);
+    border-color: var(--surface-button-bg);
+    color: var(--surface-button-text);
+  }
+
+  .kiosk__tag {
+    justify-self: start;
+    padding: 0 var(--space-2xs);
+    border: var(--border-width) dashed var(--palette-placeholder-frame);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--surface-text-muted);
+  }
+
+  .kiosk__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xs);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .kiosk__grid[hidden] {
+    display: none;
+  }
+
+  .kiosk__card {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3xs);
+    width: 100%;
+    height: 100%;
+    padding: var(--space-xs);
+    background: var(--surface-bg-raised);
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-md);
+    color: var(--surface-text);
+    text-align: start;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .kiosk__card:hover {
+    border-color: var(--surface-text);
+  }
+
+  .kiosk__card-icon {
+    justify-self: center;
+    width: 3.5rem;
+    margin-block: var(--space-2xs);
+  }
+
+  .kiosk__card-name {
+    font-weight: 500;
+  }
+
+  /* ---------- Item options ---------- */
+  .kiosk__item-icon {
+    justify-self: center;
+    width: 5.5rem;
+    margin-block: var(--space-xs);
+  }
+
+  .kiosk__group {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .kiosk__legend {
+    margin-bottom: var(--space-2xs);
+    padding: 0;
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--surface-text-muted);
+  }
+
+  .kiosk__option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 2.75rem;
+    padding: var(--space-2xs) var(--space-xs);
+    background: var(--surface-bg-raised);
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-md);
+    color: var(--surface-text);
+    cursor: pointer;
+  }
+
+  .kiosk__option > span:nth-of-type(1) {
+    flex: 1;
+  }
+
+  .kiosk__option input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--surface-button-bg);
+  }
+
+  .kiosk__option:has(input:checked),
+  .kiosk__option--button[aria-pressed='true'] {
+    border-color: var(--surface-text);
+    box-shadow: inset 0 0 0 1px var(--surface-text);
+  }
+
+  .kiosk__option--button {
+    width: 100%;
+    font: inherit;
+    text-align: start;
+  }
+
+  .kiosk :global(.kiosk__stepper) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .kiosk :global(.kiosk__stepper button) {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    background: none;
+    border: var(--border-width) solid var(--surface-text);
+    border-radius: 50%;
+    color: var(--surface-text);
+    font-size: var(--text-lg);
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .kiosk :global(.kiosk__stepper output),
+  .kiosk :global(.kiosk__stepper > span) {
+    min-width: 1.25rem;
+    text-align: center;
+  }
+
+  /* ---------- Order (lines are built by the script, so :global) ---------- */
+  .kiosk__lines {
+    display: grid;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .kiosk__lines :global(.kiosk__line) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-xs);
+    padding-block: var(--space-xs);
+    border-bottom: var(--border-width) solid var(--surface-line);
+  }
+
+  .kiosk__lines :global(.kiosk__line-name) {
+    display: grid;
+    grid-column: 1 / -1;
+    font-weight: 500;
+  }
+
+  .kiosk__lines :global(small) {
+    font-size: var(--text-xs);
+    font-weight: 400;
+    color: var(--surface-text-muted);
+  }
+
+  .kiosk__lines :global(.kiosk__line-price) {
+    text-align: end;
+  }
+
+  /* ---------- Tip ---------- */
+  .kiosk__tips {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2xs);
+    margin-top: var(--space-xs);
+  }
+
+  .kiosk__tip {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-sm) var(--space-3xs);
+    background: var(--surface-bg-raised);
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-md);
+    color: var(--surface-text);
+    cursor: pointer;
+  }
+
+  .kiosk__tip[aria-pressed='true'] {
+    border-color: var(--surface-text);
+    box-shadow: inset 0 0 0 1px var(--surface-text);
+  }
+
+  .kiosk__tip-pct {
+    font-size: var(--text-lg);
+    font-weight: 500;
+  }
+
+  .kiosk__custom {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .kiosk__custom[hidden] {
+    display: none;
+  }
+
+  .kiosk__custom input {
+    min-height: 2.75rem;
+    padding: 0 var(--space-xs);
+    background: var(--surface-bg-raised);
+    border: var(--border-width) solid var(--surface-text-muted);
+    border-radius: var(--radius-md);
+  }
+
+  /* ---------- Pay and done ---------- */
+  .kiosk__ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 7rem;
+    aspect-ratio: 1;
+    margin-bottom: var(--space-sm);
+    border: 2px solid var(--surface-text);
+    border-radius: 50%;
+  }
+
+  .kiosk__ring svg {
+    width: 3.25rem;
+  }
+
+  .kiosk__ring::before {
+    content: '';
+    position: absolute;
+    inset: -0.9rem;
+    border: var(--border-width) dashed var(--surface-text-muted);
+    border-radius: 50%;
+  }
+
+  .kiosk__tick {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--surface-button-bg);
+    color: var(--surface-button-text);
+  }
+
+  .kiosk__tick svg {
+    width: 2.25rem;
+  }
+
+  /* ---------- Motion (never on its own; off for reduced motion) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .is-ready .kiosk__view:not([hidden]) {
+      animation: kiosk-in var(--duration-base) var(--ease-out-expo);
+    }
+
+    /* Three beats when the pay screen opens, then still (WCAG 2.2.2). */
+    [data-screen='pay']:not([hidden]) .kiosk__ring::before {
+      animation: kiosk-pulse 1.2s var(--ease-standard) 3;
+    }
+
+    .is-hinting .kiosk__btn--start::before,
+    .is-hinting .kiosk__btn--start::after {
+      animation: kiosk-ripple 1.4s var(--ease-standard) 3;
+    }
+
+    .is-hinting .kiosk__btn--start::after {
+      animation-delay: 0.35s;
+    }
+
+    .is-hinting .kiosk-demo__hint {
+      animation: kiosk-tap 1.4s var(--ease-out-expo) 3;
+    }
+
+    [data-screen='done']:not([hidden]) .kiosk__tick {
+      animation: kiosk-pop var(--duration-slow) var(--ease-out-expo);
+    }
+  }
+
+  @keyframes kiosk-in {
+    from {
+      opacity: 0;
+      translate: 1.5rem 0;
+    }
+  }
+
+  @keyframes kiosk-ripple {
+    0% {
+      opacity: 0.7;
+      scale: 1;
+    }
+
+    100% {
+      opacity: 0;
+      scale: 1.12 1.7;
+    }
+  }
+
+  /* A little "press": the hint dips toward the button and springs back. */
+  @keyframes kiosk-tap {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+
+    35% {
+      translate: -0.5rem -0.35rem;
+      scale: 0.94;
+    }
+
+    60% {
+      translate: 0 0;
+      scale: 1.03;
+    }
+  }
+
+  @keyframes kiosk-pulse {
+    50% {
+      scale: 1.12;
+      opacity: 0.4;
+    }
+  }
+
+  @keyframes kiosk-pop {
+    from {
+      scale: 0.6;
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Narrow screens: kiosk straight after the intro ----------
+     The side column dissolves so the kiosk can sit right under the intro text, with the
+     "Like what you see?" nudge and actions below it. The progress list is wide-only; on a
+     phone each screen's heading already says where you are. */
+  @media (max-width: 63.999rem) {
+    .kiosk-demo__side {
+      display: contents;
+    }
+
+    .kiosk-demo__inner {
+      gap: var(--space-md);
+    }
+
+    .kiosk-demo__device {
+      order: 1;
+      margin-block: var(--space-sm);
+    }
+
+    [data-kiosk-outro],
+    .kiosk-demo__actions,
+    .kiosk-demo__side noscript {
+      order: 2;
+    }
+
+    .kiosk-demo__steps {
+      display: none;
+    }
+
+    .kiosk-demo__badge {
+      justify-self: start;
+    }
+  }
+
+  /* ---------- Wide screens: copy left, kiosk on a stand right ---------- */
+  @media (min-width: 64rem) {
+    .kiosk-demo__inner {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2xl);
+    }
+
+    .kiosk {
+      max-width: 22rem;
+    }
+
+    .kiosk-demo__stand {
+      display: block;
+      width: 5.5rem;
+      height: 4rem;
+      background: linear-gradient(var(--color-dark-bg-raised), var(--color-dark-bg));
+    }
+
+    .kiosk-demo__stand::after {
+      content: '';
+      display: block;
+      width: 11rem;
+      height: 0.6rem;
+      margin: 4rem 0 0 -2.75rem;
+      border-radius: var(--radius-sm);
+      background: var(--color-dark-bg-raised);
+    }
+
+    .kiosk-demo__note {
+      margin-top: calc(var(--space-sm) + 0.6rem);
+    }
+  }
+</style>

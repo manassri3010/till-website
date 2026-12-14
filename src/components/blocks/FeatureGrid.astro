@@ -1,0 +1,93 @@
+---
+/**
+ * Feature grid: short items separated by thin top rules, two or three across. Each item can
+ * link on. Text that does not exist yet can be passed as null and shows as a
+ * visible "pending" placeholder.
+ */
+type Item = { title: string; text: string | null; href?: string };
+
+type Props = {
+  items: Item[];
+  columns?: 2 | 3;
+  headingLevel?: 'h3' | 'h4';
+};
+
+const { items, columns = 3, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<ul class:list={['feature-grid', `feature-grid--${columns}`]} role="list" data-reveal-group>
+  {items.map((item, i) => (
+    <li class="feature-grid__item" data-reveal>
+      <span class="feature-grid__number" aria-hidden="true">
+        {String(i + 1).padStart(2, '0')}
+      </span>
+      <Heading class="feature-grid__title">
+        {item.href ? <a href={item.href}>{item.title}</a> : item.title}
+      </Heading>
+      {item.text ? (
+        <p class="feature-grid__text">{item.text}</p>
+      ) : (
+        <p class="pending">Details pending</p>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .feature-grid {
+    display: grid;
+    gap: var(--space-lg) var(--space-xl);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40rem) {
+    .feature-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .feature-grid--3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .feature-grid__item {
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+    justify-items: start;
+    padding-top: var(--space-sm);
+    border-top: var(--border-width) solid var(--surface-line);
+  }
+
+  .feature-grid__number {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--surface-accent);
+  }
+
+  .surface-light .feature-grid__number {
+    color: var(--surface-text-muted);
+  }
+
+  .feature-grid__title {
+    font-size: var(--text-2xl);
+    text-transform: uppercase;
+  }
+
+  .feature-grid__title a {
+    text-decoration: none;
+  }
+
+  .feature-grid__title a:hover {
+    text-decoration: underline;
+  }
+
+  .feature-grid__text {
+    color: var(--surface-text-muted);
+  }
+</style>

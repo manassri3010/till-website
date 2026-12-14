@@ -1,0 +1,70 @@
+---
+/**
+ * Document shell for every page: head/SEO, skip link, header, footer, mobile CTA bar and
+ * cookie banner.
+ *
+ * Indexing: a page is indexed only if it is a built page in src/data/pages.ts AND the
+ * build has PUBLIC_ALLOW_INDEXING=true. Preview builds stay noindex.
+ */
+import '@fontsource-variable/inter';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/global.css';
+
+import Seo from '../components/Seo.astro';
+import SkipLink from '../components/SkipLink.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileCtaBar from '../components/MobileCtaBar.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import { getPageByPath, isPublic } from '../data/pages';
+import { site } from '../data/site';
+
+type Props = {
+  title: string;
+  description: string;
+  /** Force noindex (e.g. dev pages). Planned pages are always noindex. */
+  noindex?: boolean;
+  /** Surface of the page body behind sections. */
+  surface?: 'dark' | 'light';
+};
+
+const { title, description, noindex = false, surface = 'dark' } = Astro.props;
+const path = Astro.url.pathname;
+const page = getPageByPath(path);
+const indexingAllowed = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
+const robotsNoindex = noindex || !indexingAllowed || !page || !isPublic(page);
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <Seo title={title} description={description} path={path} noindex={robotsNoindex} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body class:list={[`surface-${surface}`, surface === 'dark' && 'textured']}>
+    <SkipLink />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <MobileCtaBar />
+    <CookieBanner />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

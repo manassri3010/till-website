@@ -1,0 +1,256 @@
+---
+/**
+ * Strip accordion: a row of narrow vertical strips with their labels set sideways; one strip
+ * is open at a time and widens to show its panel. Opens on click, Enter/Space, and on hover
+ * for fine pointers. Below 64rem it is an ordinary stacked accordion.
+ *
+ * Built as an accordion (buttons with aria-expanded controlling regions) so it works the
+ * same with a keyboard and a screen reader as it does with a mouse.
+ */
+import ImagePlaceholder from './ImagePlaceholder.astro';
+import BracketLink from './BracketLink.astro';
+
+type Item = { title: string; text: string; href: string; linkLabel?: string };
+
+type Props = {
+  id: string;
+  items: Item[];
+  /** Label for the image placeholder in every panel. */
+  imageLabel?: string;
+};
+
+const { id, items, imageLabel = 'Image pending' } = Astro.props;
+---
+
+<div class="strips" data-strips>
+  {items.map((item, i) => {
+    const triggerId = `${id}-trigger-${i}`;
+    const panelId = `${id}-panel-${i}`;
+    const open = i === 0;
+    return (
+      <div class="strip" data-strip data-open={open || undefined}>
+        <h3 class="strip__heading">
+          <button
+            type="button"
+            id={triggerId}
+            class="strip__trigger"
+            aria-expanded={open ? 'true' : 'false'}
+            aria-controls={panelId}
+          >
+            <span class="strip__number" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="strip__label">{item.title}</span>
+          </button>
+        </h3>
+        <div
+          id={panelId}
+          class="strip__panel"
+          role="region"
+          aria-labelledby={triggerId}
+          hidden={!open}
+        >
+          <div class="strip__media">
+            <ImagePlaceholder label={imageLabel} alt={item.title} ratio="1/1" />
+          </div>
+          <div class="strip__body">
+            <p class="strip__title" aria-hidden="true">
+              {item.title}
+            </p>
+            <p class="strip__text">{item.text}</p>
+            <BracketLink href={item.href}>{item.linkLabel ?? 'See more'}</BracketLink>
+          </div>
+        </div>
+      </div>
+    );
+  })}
+</div>
+
+<script>
+  const HOVER_DELAY = 160;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const wide = window.matchMedia('(min-width: 64rem)');
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-strips]')) {
+    const strips = [...root.querySelectorAll<HTMLElement>('[data-strip]')];
+    let timer: number | undefined;
+
+    const open = (target: HTMLElement) => {
+      for (const strip of strips) {
+        const isTarget = strip === target;
+        strip.toggleAttribute('data-open', isTarget);
+        strip.querySelector('.strip__trigger')!.setAttribute('aria-expanded', String(isTarget));
+        strip.querySelector<HTMLElement>('.strip__panel')!.hidden = !isTarget;
+      }
+    };
+
+    for (const strip of strips) {
+      const trigger = strip.querySelector<HTMLButtonElement>('.strip__trigger')!;
+      trigger.addEventListener('click', () => {
+        // Wide layout always keeps one strip open; stacked layout lets it close.
+        if (strip.hasAttribute('data-open') && !wide.matches) {
+          strip.removeAttribute('data-open');
+          trigger.setAttribute('aria-expanded', 'false');
+          strip.querySelector<HTMLElement>('.strip__panel')!.hidden = true;
+          return;
+        }
+        open(strip);
+      });
+      strip.addEventListener('pointerenter', () => {
+        if (!finePointer.matches || !wide.matches) return;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => open(strip), HOVER_DELAY);
+      });
+      strip.addEventListener('pointerleave', () => window.clearTimeout(timer));
+    }
+  }
+</script>
+
+<style>
+  .strips {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .strip {
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-bg-raised);
+    overflow: hidden;
+  }
+
+  .strip__heading {
+    font-size: inherit;
+  }
+
+  .strip__trigger {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    width: 100%;
+    min-height: 3.5rem;
+    padding: var(--space-sm) var(--space-md);
+    background: none;
+    border: 0;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .strip__number {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--surface-accent);
+  }
+
+  .strip__label {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .strip__panel {
+    display: grid;
+    gap: var(--space-md);
+    padding: 0 var(--space-md) var(--space-md);
+  }
+
+  .strip__panel[hidden] {
+    display: none;
+  }
+
+  .strip__media {
+    max-width: 14rem;
+  }
+
+  .strip__media :global(.placeholder) {
+    border-radius: 50%;
+  }
+
+  .strip__title {
+    display: none;
+  }
+
+  .strip__body {
+    display: grid;
+    gap: var(--space-sm);
+    justify-items: start;
+    align-content: center;
+  }
+
+  .strip__text {
+    color: var(--surface-text-muted);
+    max-width: 32rem;
+  }
+
+  /* ---------- Wide: sideways strips ---------- */
+  @media (min-width: 64rem) {
+    .strips {
+      display: flex;
+      height: 30rem;
+    }
+
+    .strip {
+      display: flex;
+      flex: 0 0 5.5rem;
+      transition: flex-grow var(--duration-slow) var(--ease-out-expo);
+    }
+
+    .strip[data-open] {
+      flex-grow: 1;
+    }
+
+    .strip__heading {
+      display: flex;
+    }
+
+    .strip__trigger {
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 5.5rem;
+      height: 100%;
+      padding: var(--space-md) 0;
+    }
+
+    .strip__label {
+      writing-mode: vertical-rl;
+      rotate: 180deg;
+      font-size: var(--text-lg);
+      white-space: nowrap;
+    }
+
+    .strip[data-open] .strip__label {
+      color: var(--surface-accent);
+    }
+
+    .strip__panel {
+      flex: 1;
+      grid-template-columns: minmax(12rem, 22rem) 1fr;
+      align-items: center;
+      gap: var(--space-xl);
+      min-width: 0;
+      padding: var(--space-lg) var(--space-lg) var(--space-lg) 0;
+      animation: strip-in var(--duration-slow) var(--ease-out-expo) both;
+    }
+
+    .strip__media {
+      max-width: none;
+    }
+
+    .strip__title {
+      display: block;
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+  }
+
+  @keyframes strip-in {
+    from {
+      opacity: 0;
+      translate: var(--space-md) 0;
+    }
+  }
+</style>

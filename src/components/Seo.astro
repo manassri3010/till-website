@@ -1,0 +1,41 @@
+---
+/**
+ * Per-page head tags: title, description, canonical, robots, Open Graph and organisation
+ * structured data.
+ */
+import { site } from '../data/site';
+
+type Props = {
+  title: string;
+  description: string;
+  path: string;
+  noindex: boolean;
+};
+
+const { title, description, path, noindex } = Astro.props;
+const fullTitle = path === '/' ? `${site.name} | ${site.tagline}` : `${title} | ${site.name}`;
+const canonical = new URL(path, site.url).href;
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: site.url,
+  email: site.email,
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<script type="application/ld+json" set:html={JSON.stringify(organization)} />

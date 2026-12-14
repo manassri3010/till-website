@@ -1,0 +1,105 @@
+---
+/**
+ * Form page body: the form (default slot) beside a numbered "what happens next" panel.
+ * Stacks on narrow screens with the form first. Forms stay UI and validation only.
+ */
+type Props = {
+  nextHeading?: string;
+  steps: string[];
+  /** Optional note under the steps, e.g. a link to the trial terms. */
+  note?: string;
+};
+
+const { nextHeading = 'What happens next', steps, note } = Astro.props;
+---
+
+<div class="form-split">
+  <div class="form-split__form surface-light">
+    <slot />
+  </div>
+  <aside class="form-split__next" aria-labelledby="form-next-heading">
+    <h2 id="form-next-heading" class="form-split__heading">
+      {nextHeading}
+    </h2>
+    <ol class="form-split__steps" role="list">
+      {steps.map((step, i) => (
+        <li>
+          <span class="form-split__number" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+    {note && <p class="form-split__note">{note}</p>}
+    <slot name="after-steps" />
+  </aside>
+</div>
+
+<style>
+  .form-split {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: start;
+  }
+
+  .form-split__form {
+    padding: var(--space-lg);
+    background: var(--surface-bg-raised);
+    color: var(--surface-text);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .form-split__next {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .form-split__heading {
+    font-size: var(--text-3xl);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .form-split__steps {
+    display: grid;
+    gap: var(--space-sm);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .form-split__steps li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: var(--border-width) solid var(--surface-line);
+    color: var(--surface-text-muted);
+  }
+
+  .form-split__number {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--surface-accent);
+    padding-top: 0.3em;
+  }
+
+  .form-split__note {
+    font-size: var(--text-sm);
+    color: var(--surface-text-muted);
+  }
+
+  @media (min-width: 64rem) {
+    .form-split {
+      grid-template-columns: 1.4fr 1fr;
+      gap: var(--space-2xl);
+    }
+
+    .form-split__next {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-lg));
+    }
+  }
+</style>

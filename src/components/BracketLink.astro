@@ -1,0 +1,83 @@
+---
+/**
+ * Text link framed by four small corner brackets ("See more" style). The brackets draw in
+ * towards the label on hover and focus.
+ */
+type Props = { href: string; class?: string };
+const { href, class: className } = Astro.props;
+---
+
+<a href={href} class:list={['bracket-link', className]}>
+  <span class="bracket-link__corners" aria-hidden="true"></span>
+  <slot />
+</a>
+
+<style>
+  .bracket-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-2xs) var(--space-md);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    color: var(--surface-text);
+    text-decoration: none;
+  }
+
+  .bracket-link::before,
+  .bracket-link::after,
+  .bracket-link__corners::before,
+  .bracket-link__corners::after {
+    content: '';
+    position: absolute;
+    width: 0.6rem;
+    height: 0.6rem;
+    border: 0 solid var(--surface-accent);
+    transition: inset var(--duration-base) var(--ease-out-expo);
+  }
+
+  .bracket-link::before {
+    top: 0;
+    left: 0;
+    border-width: 1px 0 0 1px;
+  }
+
+  .bracket-link::after {
+    right: 0;
+    bottom: 0;
+    border-width: 0 1px 1px 0;
+  }
+
+  .bracket-link__corners::before {
+    top: 0;
+    right: 0;
+    border-width: 1px 1px 0 0;
+  }
+
+  .bracket-link__corners::after {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 1px 1px;
+  }
+
+  .bracket-link:hover::before,
+  .bracket-link:focus-visible::before {
+    inset: 0.3rem auto auto 0.3rem;
+  }
+
+  .bracket-link:hover::after,
+  .bracket-link:focus-visible::after {
+    inset: auto 0.3rem 0.3rem auto;
+  }
+
+  .bracket-link:hover .bracket-link__corners::before,
+  .bracket-link:focus-visible .bracket-link__corners::before {
+    inset: 0.3rem 0.3rem auto auto;
+  }
+
+  .bracket-link:hover .bracket-link__corners::after,
+  .bracket-link:focus-visible .bracket-link__corners::after {
+    inset: auto auto 0.3rem 0.3rem;
+  }
+</style>

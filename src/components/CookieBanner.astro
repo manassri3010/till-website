@@ -1,0 +1,212 @@
+---
+/**
+ * Cookie consent banner, part of the concept build.
+ * - Analytics and advertising are OFF until the visitor opts in.
+ * - No tracking scripts are loaded anywhere. Any future tool must listen for the
+ *   `till:consent` event (or read `window.tillConsent`) and load only if allowed.
+ * Non-modal: the page stays usable while the banner is open.
+ */
+import Button from './Button.astro';
+import { hrefIfBuilt } from '../data/pages';
+
+const cookiesHref = hrefIfBuilt('cookies');
+---
+
+<section
+  class="cookie-banner surface-light"
+  aria-labelledby="cookie-banner-heading"
+  data-cookie-banner
+  hidden
+>
+  <div class="cookie-banner__body">
+    <h2 id="cookie-banner-heading" class="cookie-banner__heading" tabindex="-1">
+      Cookies on this site
+    </h2>
+    <p>
+      We use essential cookies to make this site work. With your permission we would also use
+      analytics and advertising cookies. These stay off unless you turn them on.
+      {cookiesHref && (
+        <>
+          {' '}
+          <a href={cookiesHref}>Read our cookie policy</a>.
+        </>
+      )}
+    </p>
+
+    <form class="cookie-banner__prefs" data-cookie-prefs hidden>
+      <fieldset>
+        <legend class="visually-hidden">Cookie preferences</legend>
+        <label>
+          <input type="checkbox" checked disabled /> Essential (always on)
+        </label>
+        <label>
+          <input type="checkbox" name="analytics" /> Analytics
+        </label>
+        <label>
+          <input type="checkbox" name="advertising" /> Advertising
+        </label>
+      </fieldset>
+    </form>
+  </div>
+
+  <div class="cookie-banner__actions">
+    <Button data-cookie-action="reject" variant="secondary">
+      Reject non-essential
+    </Button>
+    <Button data-cookie-action="accept">Accept all</Button>
+    <Button data-cookie-action="manage" variant="ghost" aria-expanded="false">
+      Manage
+    </Button>
+    <Button data-cookie-action="save" hidden>
+      Save choices
+    </Button>
+  </div>
+</section>
+
+<script>
+  interface Consent {
+    analytics: boolean;
+    advertising: boolean;
+    updated: string;
+  }
+
+  const KEY = 'till-consent-v1';
+  const banner = document.querySelector<HTMLElement>('[data-cookie-banner]')!;
+  const prefs = banner.querySelector<HTMLFormElement>('[data-cookie-prefs]')!;
+  const manage = banner.querySelector<HTMLButtonElement>('[data-cookie-action="manage"]')!;
+  const save = banner.querySelector<HTMLButtonElement>('[data-cookie-action="save"]')!;
+
+  const read = (): Consent | null => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      return raw ? (JSON.parse(raw) as Consent) : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const publish = (consent: Consent | null) => {
+    const value = consent ?? { analytics: false, advertising: false, updated: '' };
+    (window as unknown as { tillConsent: Consent }).tillConsent = value;
+    window.dispatchEvent(new CustomEvent('till:consent', { detail: value }));
+  };
+
+  const store = (analytics: boolean, advertising: boolean) => {
+    const consent = { analytics, advertising, updated: new Date().toISOString() };
+    try {
+      localStorage.setItem(KEY, JSON.stringify(consent));
+    } catch {
+      // Storage blocked: the choice applies to this page view only.
+    }
+    publish(consent);
+    banner.hidden = true;
+  };
+
+  const showPrefs = (show: boolean) => {
+    prefs.hidden = !show;
+    save.hidden = !show;
+    manage.setAttribute('aria-expanded', String(show));
+  };
+
+  banner.addEventListener('click', (event) => {
+    const action = (event.target as HTMLElement).closest<HTMLElement>('[data-cookie-action]')
+      ?.dataset.cookieAction;
+    if (action === 'accept') store(true, true);
+    if (action === 'reject') store(false, false);
+    if (action === 'manage') showPrefs(prefs.hasAttribute('hidden'));
+    if (action === 'save') {
+      const data = new FormData(prefs);
+      store(data.has('analytics'), data.has('advertising'));
+    }
+  });
+
+  document.querySelectorAll('[data-cookie-settings]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const current = read();
+      prefs.querySelector<HTMLInputElement>('[name="analytics"]')!.checked = !!current?.analytics;
+      prefs.querySelector<HTMLInputElement>('[name="advertising"]')!.checked =
+        !!current?.advertising;
+      showPrefs(true);
+      banner.hidden = false;
+      banner.querySelector<HTMLElement>('h2')!.focus();
+    }),
+  );
+
+  const existing = read();
+  publish(existing);
+  if (!existing) banner.hidden = false;
+</script>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    inset: auto var(--space-sm) calc(var(--mobile-bar-height) + var(--space-sm)) var(--space-sm);
+    z-index: var(--z-cookie);
+    display: grid;
+    gap: var(--space-sm);
+    max-width: 34rem;
+    max-height: calc(100dvh - var(--mobile-bar-height) - 2 * var(--space-sm));
+    overflow-y: auto;
+    padding: var(--space-md);
+    background: var(--surface-bg-raised);
+    color: var(--surface-text);
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    font-size: var(--text-sm);
+    animation: cookie-in var(--duration-slow) var(--ease-out-expo);
+  }
+
+  .cookie-banner[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .cookie-banner {
+      inset: auto auto var(--space-md) var(--space-md);
+    }
+  }
+
+  .cookie-banner__heading {
+    margin-bottom: var(--space-2xs);
+    font-size: var(--text-lg);
+  }
+
+  .cookie-banner__heading:focus {
+    outline: none;
+  }
+
+  .cookie-banner__prefs fieldset {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-sm);
+    padding: 0;
+    border: 0;
+  }
+
+  .cookie-banner__prefs label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 2.75rem;
+  }
+
+  .cookie-banner__prefs input {
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--surface-button-bg);
+  }
+
+  .cookie-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  @keyframes cookie-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--reveal-distance);
+    }
+  }
+</style>

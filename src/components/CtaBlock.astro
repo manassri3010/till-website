@@ -1,0 +1,84 @@
+---
+/**
+ * Call-to-action block at the bottom of every inner page: Get started, then Contact sales.
+ */
+import Button from './Button.astro';
+import { primaryCta, salesCta } from '../data/navigation';
+
+type Props = {
+  heading?: string;
+  text?: string;
+};
+
+const {
+  heading = 'Open for business, in an afternoon',
+  text = 'Create an account, or talk to sales about hardware for more than one location.',
+} = Astro.props;
+---
+
+<section class="cta-block surface-dark textured" aria-labelledby="cta-block-heading">
+  <div class="container cta-block__inner" data-reveal>
+    <h2 id="cta-block-heading">{heading}</h2>
+    <p class="cta-block__text">{text}</p>
+    <div class="cta-block__actions">
+      <Button href={primaryCta.href} size="lg">
+        {primaryCta.label}
+      </Button>
+      <Button href={salesCta.href} variant="secondary" size="lg">
+        {salesCta.label}
+      </Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-block {
+    position: relative;
+    padding-block: var(--space-section);
+    background: var(--surface-bg);
+    color: var(--surface-text);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  /* Soft orange glow behind the heading. */
+  .cta-block::before {
+    content: '';
+    position: absolute;
+    inset: auto 50% 30% auto;
+    width: min(60rem, 140vw);
+    aspect-ratio: 2;
+    translate: 50% 0;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--surface-accent) 18%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .cta-block__inner {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-md);
+  }
+
+  .cta-block h2 {
+    font-size: var(--text-3xl);
+    max-width: 18ch;
+  }
+
+  .cta-block__text {
+    max-width: 38rem;
+    font-size: var(--text-lg);
+    color: var(--surface-text-muted);
+  }
+
+  .cta-block__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+  }
+</style>

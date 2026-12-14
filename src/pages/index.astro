@@ -1,0 +1,91 @@
+---
+/**
+ * Home: placeholder for the foundations pull request. The full Home page (insight collage
+ * hero, kiosk scene, hardware carousel, industries and pricing teasers) is Phase 4 in
+ * STATUS.md. The kiosk demo is carried over from the earlier build and restyled later.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import KioskDemo from '../components/KioskDemo.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import { primaryCta, salesCta } from '../data/navigation';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Home"
+  description="Till is a fictional payments company: point of sale, online store, invoices and the hardware to run them. A concept site built as a portfolio project."
+>
+  <section class="hero surface-dark" aria-labelledby="hero-heading">
+    <div class="container hero__inner">
+      <p class="eyebrow" data-reveal>
+        Payments, point of sale, hardware
+      </p>
+      <h1 id="hero-heading" class="hero__heading" data-reveal>
+        Everything you sell, <span class="script-accent">in one place.</span>
+      </h1>
+      <p class="hero__text" data-reveal>
+        Take a payment at the counter, at the table, online or by invoice, and see it all land in
+        one dashboard.
+      </p>
+      <div class="hero__actions" data-reveal>
+        <Button href={primaryCta.href} size="lg">
+          {primaryCta.label}
+        </Button>
+        <Button href={salesCta.href} variant="secondary" size="lg">
+          {salesCta.label}
+        </Button>
+      </div>
+      <p class="hero__concept" data-reveal>
+        {site.conceptNotice}
+      </p>
+    </div>
+  </section>
+
+  <KioskDemo id="try-it" />
+
+  <CtaBlock />
+</BaseLayout>
+
+<style>
+  .hero {
+    background: var(--surface-bg);
+    color: var(--surface-text);
+    padding-block: calc(var(--header-height) + var(--space-2xl)) var(--space-section);
+  }
+
+  .hero__inner {
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+  }
+
+  .hero__heading {
+    max-width: 14ch;
+    font-size: var(--text-display);
+    line-height: var(--leading-tight);
+  }
+
+  .hero__heading .script-accent {
+    display: block;
+    color: var(--surface-accent);
+  }
+
+  .hero__text {
+    max-width: 40ch;
+    font-size: var(--text-lg);
+    color: var(--surface-text-muted);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .hero__concept {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--surface-text-muted);
+  }
+</style>

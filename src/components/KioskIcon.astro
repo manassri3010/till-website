@@ -1,0 +1,88 @@
+---
+/**
+ * Simple line drawings of food and drink for the kiosk demo. Decorative: always aria-hidden,
+ * the item name carries the meaning. Drawn in code, so no photography or AI imagery.
+ */
+import type { KioskIcon } from '../data/kiosk-demo';
+
+type Props = { name: KioskIcon; class?: string };
+const { name, class: className } = Astro.props;
+---
+
+<svg
+  class:list={['kiosk-icon', className]}
+  viewBox="0 0 48 48"
+  aria-hidden="true"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {(name === 'burger' || name === 'veggie-burger') && (
+    <>
+      <path d="M9 21c0-7 6.5-11 15-11s15 4 15 11z" />
+      <path d="M8 26c3-2 5 2 8 0s5 2 8 0 5 2 8 0 5 2 8 0" />
+      <rect x="9" y="29" width="30" height="5" rx="2.5" />
+      <path d="M9 37h30c0 2-2 4-5 4H14c-3 0-5-2-5-4z" />
+      {name === 'burger' ? (
+        <path d="M18 15.5h.01M24 14h.01M30 15.5h.01" stroke-width="2.5" />
+      ) : (
+        <path d="M24 10c0-3 2-5 5-6-0.5 3-2 5-5 6zM24 10c0-2-1-3.5-3-4" />
+      )}
+    </>
+  )}
+  {name === 'wrap' && (
+    <>
+      <path d="M12 38 30 10c4-2 8 1 7 6L19 42c-3 1-8-1-7-4z" />
+      <path d="M30 10c-1 4 2 7 7 6" />
+      <path d="M17 31l6 3M21 25l6 3" />
+    </>
+  )}
+  {name === 'salad' && (
+    <>
+      <path d="M7 24h34c0 9-7 15-17 15S7 33 7 24z" />
+      <path d="M13 24c-1-5 3-8 7-6 1-4 7-5 9-1 4-1 7 3 5 7" />
+      <path d="M20 39v3h8v-3" />
+      <path d="M24 18v6" />
+    </>
+  )}
+  {name === 'fries' && (
+    <>
+      <path d="M12 22h24l-3 19H15z" />
+      <path d="M15 22l-1-12M19 22l0-14M23 22l1-15M27 22l1-12M31 22l2-10" />
+      <path d="M17 29c4 3 10 3 14 0" />
+    </>
+  )}
+  {name === 'rings' && (
+    <>
+      <circle cx="19" cy="22" r="10" />
+      <circle cx="19" cy="22" r="4.5" />
+      <circle cx="31" cy="30" r="10" />
+      <circle cx="31" cy="30" r="4.5" />
+    </>
+  )}
+  {name === 'hot-drink' && (
+    <>
+      <path d="M11 20h22v9c0 6-5 11-11 11s-11-5-11-11z" />
+      <path d="M33 23h2a4 4 0 0 1 0 8h-3" />
+      <path d="M8 43h28" />
+      <path d="M17 15c-2-2 2-4 0-7M23 15c-2-2 2-4 0-7M29 15c-2-2 2-4 0-7" />
+    </>
+  )}
+  {name === 'cold-drink' && (
+    <>
+      <path d="M14 14h20l-3 29H17z" />
+      <path d="M15 22h18" />
+      <path d="M26 14l4-9 5 1" />
+      <path d="M20 28h.01M26 32h.01M22 36h.01" stroke-width="2.5" />
+    </>
+  )}
+</svg>
+
+<style>
+  .kiosk-icon {
+    width: 100%;
+    height: auto;
+  }
+</style>

@@ -1,0 +1,116 @@
+---
+/**
+ * Venue collage: up to three linked venue tiles at staggered heights, joined to the top by
+ * thin vertical lines, each with a small textured tile behind it. Stacks on narrow screens.
+ * Images are placeholders until venue photography arrives (no AI-generated people).
+ */
+import ImagePlaceholder from './ImagePlaceholder.astro';
+
+type Venue = { title: string; href: string; text: string };
+type Props = { venues: Venue[] };
+
+const { venues } = Astro.props;
+---
+
+<ul class="collage" role="list" data-reveal-group>
+  {venues.map((v, i) => (
+    <li class={`collage__item collage__item--${(i % 3) + 1}`} data-reveal>
+      <span class="collage__motif" aria-hidden="true" />
+      <a href={v.href} class="collage__link">
+        <ImagePlaceholder label="Venue image pending" alt={v.title} ratio="3/4" />
+        <span class="collage__name">{v.title}</span>
+      </a>
+      <p class="collage__text">{v.text}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .collage {
+    display: grid;
+    gap: var(--space-lg);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .collage__item {
+    position: relative;
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .collage__link {
+    display: grid;
+    gap: var(--space-2xs);
+    text-decoration: none;
+  }
+
+  .collage__link :global(.placeholder) {
+    border-radius: 0;
+  }
+
+  .collage__name {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    text-transform: uppercase;
+  }
+
+  .collage__link:hover .collage__name {
+    color: var(--surface-accent);
+  }
+
+  .collage__text {
+    color: var(--surface-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .collage__motif {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .collage {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      max-width: 60rem;
+      margin-inline: auto;
+      padding-top: var(--space-lg);
+    }
+
+    /* Staggered heights joined by thin vertical lines, like pins on a board. */
+    .collage__item::before {
+      content: '';
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      width: 1px;
+      height: calc(var(--line, 0rem) + var(--space-lg));
+      background: var(--surface-line);
+    }
+
+    .collage__item--1 {
+      --line: var(--space-2xl);
+      margin-top: var(--line);
+    }
+
+    .collage__item--3 {
+      --line: var(--space-3xl);
+      margin-top: var(--line);
+    }
+
+    /* Small textured tile beside each photo. */
+    .collage__motif {
+      display: block;
+      position: absolute;
+      top: var(--space-lg);
+      right: calc(-1 * var(--space-lg));
+      width: 30%;
+      aspect-ratio: 1;
+      background: var(--surface-bg-raised);
+      border: var(--border-width) solid var(--surface-line);
+      z-index: -1;
+    }
+  }
+</style>

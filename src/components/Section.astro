@@ -1,0 +1,105 @@
+---
+/**
+ * Page section block. Sets the colour surface, vertical rhythm and an optional heading group.
+ * `surface="dark"` is black, `surface="light"` is white.
+ */
+type Props = {
+  surface?: 'dark' | 'light';
+  width?: 'default' | 'narrow' | 'full';
+  spacing?: 'default' | 'compact' | 'none';
+  eyebrow?: string;
+  heading?: string;
+  /** Heading level for `heading`. The page's single h1 lives in its hero, so default is h2. */
+  headingLevel?: 'h1' | 'h2' | 'h3';
+  intro?: string;
+  align?: 'start' | 'center';
+  id?: string;
+  class?: string;
+  /** Fade/rise the heading group in on scroll. */
+  reveal?: boolean;
+};
+
+const {
+  surface = 'light',
+  width = 'default',
+  spacing = 'default',
+  eyebrow,
+  heading,
+  headingLevel = 'h2',
+  intro,
+  align = 'start',
+  id,
+  class: className,
+  reveal = true,
+} = Astro.props;
+
+const Heading = headingLevel;
+const headingId = id && heading ? `${id}-heading` : undefined;
+---
+
+<section
+  id={id}
+  class:list={[
+    'section',
+    `surface-${surface}`,
+    surface === 'dark' && 'textured',
+    `section--${spacing}`,
+    className,
+  ]}
+  aria-labelledby={headingId}
+>
+  <div class:list={[width !== 'full' && 'container', width === 'narrow' && 'container--narrow']}>
+    {(eyebrow || heading || intro) && (
+      <header
+        class:list={['section__header', `section__header--${align}`]}
+        data-reveal={reveal || undefined}
+      >
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        {heading && <Heading id={headingId}>{heading}</Heading>}
+        {intro && <p class="section__intro">{intro}</p>}
+      </header>
+    )}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    background: var(--surface-bg);
+    color: var(--surface-text);
+    position: relative;
+  }
+
+  .section--default {
+    padding-block: var(--space-section);
+  }
+
+  .section--compact {
+    padding-block: var(--space-xl);
+  }
+
+  .section__header {
+    display: grid;
+    gap: var(--space-xs);
+    max-width: 44rem;
+    margin-bottom: var(--space-xl);
+  }
+
+  .section__header--center {
+    margin-inline: auto;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .section__header :is(h1, h2) {
+    font-size: var(--text-3xl);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .section__intro {
+    font-size: var(--text-lg);
+    color: var(--surface-text-muted);
+    max-width: var(--measure);
+  }
+</style>

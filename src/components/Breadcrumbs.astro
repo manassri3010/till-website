@@ -1,0 +1,72 @@
+---
+/**
+ * Breadcrumb trail for inner pages, built from the sitemap registry, with BreadcrumbList
+ * structured data. Path segments that are not pages are skipped.
+ */
+import { getPageByPath } from '../data/pages';
+import { site } from '../data/site';
+
+const segments = Astro.url.pathname.split('/').filter(Boolean);
+const trail = [
+  { title: 'Home', path: '/' },
+  ...segments
+    .map((_, i) => getPageByPath(`/${segments.slice(0, i + 1).join('/')}/`))
+    .filter((page) => page !== undefined)
+    .map((page) => ({ title: page.title, path: page.path })),
+];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((crumb, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: crumb.title,
+    item: new URL(crumb.path, site.url).href,
+  })),
+};
+---
+
+{trail.length > 1 && (
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol role="list">
+      {trail.map((crumb, i) => (
+        <li>
+          {i === trail.length - 1 ? (
+            <span aria-current="page">{crumb.title}</span>
+          ) : (
+            <a href={crumb.path}>{crumb.title}</a>
+          )}
+        </li>
+      ))}
+    </ol>
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </nav>
+)}
+
+<style>
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-2xs);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    color: var(--surface-text-muted);
+  }
+
+  .breadcrumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-2xs);
+    opacity: 0.6;
+  }
+
+  .breadcrumbs a {
+    color: inherit;
+  }
+
+  .breadcrumbs [aria-current='page'] {
+    color: var(--surface-text);
+  }
+</style>

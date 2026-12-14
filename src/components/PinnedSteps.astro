@@ -1,0 +1,202 @@
+---
+/**
+ * Pinned scroll scene: the section pins while scrolling steps through a
+ * numbered list beside a large render. Each step lights up in turn, a progress line fills
+ * and the render scales and turns into place.
+ *
+ * Without motion (reduced motion, narrow screens, no JS) it is a plain two-column section
+ * with every step fully visible. Scroll-driven only: nothing moves on its own, so no pause
+ * control is needed (WCAG 2.2.2).
+ */
+import ImagePlaceholder from './ImagePlaceholder.astro';
+
+type Step = { title: string; text: string };
+
+type Props = {
+  id: string;
+  eyebrow?: string;
+  heading: string;
+  steps: Step[];
+  /** Describes the eventual render for screen readers. */
+  renderAlt: string;
+  renderLabel?: string;
+};
+
+const { id, eyebrow, heading, steps, renderAlt, renderLabel = 'Render pending' } = Astro.props;
+const headingId = `${id}-heading`;
+---
+
+<section id={id} class="pinned surface-dark textured" aria-labelledby={headingId} data-pinned>
+  <div class="pinned__pin">
+    <div class="container pinned__inner">
+      <div class="pinned__copy">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h2 id={headingId}>{heading}</h2>
+        <div class="pinned__track">
+          <span class="pinned__progress" aria-hidden="true" data-pinned-progress></span>
+          <ol class="pinned__steps" role="list">
+            {steps.map((step, i) => (
+              <li class="pinned__step" data-pinned-step>
+                <span class="pinned__number" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3 class="pinned__title">{step.title}</h3>
+                  <p class="pinned__text">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+      <div class="pinned__render" data-pinned-render>
+        <ImagePlaceholder alt={renderAlt} label={renderLabel} ratio="3/4" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  for (const scene of document.querySelectorAll<HTMLElement>('[data-pinned]')) {
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 48rem)', () => {
+      const steps = gsap.utils.toArray<HTMLElement>('[data-pinned-step]', scene);
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: scene,
+          start: 'top top',
+          end: `+=${steps.length * 70}%`,
+          scrub: 0.8,
+          pin: scene.querySelector('.pinned__pin'),
+        },
+      });
+
+      tl.fromTo(
+        scene.querySelector('[data-pinned-render]'),
+        { scale: 0.7, rotate: -6, yPercent: 8 },
+        { scale: 1, rotate: 0, yPercent: 0, duration: steps.length },
+        0,
+      );
+      tl.fromTo(
+        scene.querySelector('[data-pinned-progress]'),
+        { scaleY: 0 },
+        { scaleY: 1, duration: steps.length },
+        0,
+      );
+
+      // Inactive steps use the muted text colour rather than reduced opacity, so every step
+      // keeps AA contrast at every scroll position.
+      const styles = getComputedStyle(scene);
+      const muted = styles.getPropertyValue('--surface-text-muted').trim();
+      const full = styles.getPropertyValue('--surface-text').trim();
+      steps.forEach((step, i) => {
+        tl.fromTo(
+          step.querySelector('.pinned__title'),
+          { color: muted },
+          { color: full, duration: 0.5, ease: 'power2.out' },
+          i,
+        );
+        tl.fromTo(step, { x: -16 }, { x: 0, duration: 0.5, ease: 'power2.out' }, i);
+      });
+    });
+  }
+</script>
+
+<style>
+  .pinned {
+    background: var(--surface-bg);
+    color: var(--surface-text);
+    overflow: hidden;
+  }
+
+  .pinned__pin {
+    display: grid;
+    align-items: center;
+    min-height: 100vh;
+    padding-block: var(--space-section);
+  }
+
+  .pinned__inner {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  @media (min-width: 48rem) {
+    .pinned__inner {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+
+  .pinned__copy {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  .pinned__copy h2 {
+    font-size: var(--text-3xl);
+    line-height: 1;
+    text-transform: uppercase;
+    max-width: 14ch;
+  }
+
+  .pinned__track {
+    position: relative;
+    padding-left: var(--space-md);
+    border-left: var(--border-width) solid var(--surface-line);
+  }
+
+  /* Progress line drawn over the track; full by default so the static version reads as done. */
+  .pinned__progress {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--border-width) * -1);
+    width: 2px;
+    background: var(--surface-accent);
+    transform-origin: top;
+  }
+
+  .pinned__steps {
+    display: grid;
+    gap: var(--space-lg);
+    padding: 0;
+    list-style: none;
+  }
+
+  .pinned__step {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-sm);
+    align-items: baseline;
+  }
+
+  .pinned__number {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--surface-accent);
+  }
+
+  .pinned__title {
+    font-size: var(--text-2xl);
+  }
+
+  .pinned__text {
+    margin-top: var(--space-3xs);
+    color: var(--surface-text-muted);
+    max-width: 30rem;
+  }
+
+  .pinned__render {
+    width: 100%;
+    max-width: 28rem;
+    justify-self: center;
+    will-change: transform;
+  }
+</style>

@@ -1,0 +1,119 @@
+/* Shared form field styles. Imported by each field component (Astro de-duplicates it). */
+.field {
+  display: grid;
+  gap: var(--space-3xs);
+}
+
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.field__required {
+  margin-left: 0.25em;
+  font-weight: 400;
+  color: var(--surface-text-muted);
+}
+
+.field__hint {
+  font-size: var(--text-xs);
+  color: var(--surface-text-muted);
+}
+
+.field__control {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--surface-bg-raised);
+  color: var(--surface-text);
+  border: var(--border-width) solid var(--surface-text-muted);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+textarea.field__control {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+select.field__control {
+  appearance: none;
+  padding-right: var(--space-xl);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.25rem) 50%,
+    calc(100% - 0.9rem) 50%;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+}
+
+.field__control:hover {
+  border-color: var(--surface-text);
+}
+
+.field__control:focus-visible {
+  outline: none;
+  border-color: var(--surface-focus);
+  box-shadow: 0 0 0 var(--focus-ring-width)
+    color-mix(in srgb, var(--surface-focus) 45%, transparent);
+}
+
+.field__control[aria-invalid='true'] {
+  border-color: var(--surface-error);
+  border-width: 2px;
+}
+
+.field__error {
+  display: flex;
+  gap: var(--space-3xs);
+  font-size: var(--text-sm);
+  color: var(--surface-error);
+}
+
+.field__error:empty {
+  display: none;
+}
+
+.field__error::before {
+  content: '!';
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  margin-top: 0.2em;
+  border-radius: 50%;
+  background: var(--surface-error);
+  color: var(--surface-bg);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+
+.field--check {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  column-gap: var(--space-xs);
+}
+
+.field--check .field__error,
+.field--check .field__hint {
+  grid-column: 2;
+}
+
+.field__checkbox {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.15em;
+  accent-color: var(--surface-button-bg);
+  cursor: pointer;
+}
+
+.field--check .field__label {
+  font-weight: 400;
+  cursor: pointer;
+}

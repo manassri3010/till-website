@@ -1,0 +1,137 @@
+---
+/**
+ * Long-read layout for legal and policy pages: light surface, a notice banner, a contents
+ * list built from `sections`, and a last-updated line. Each section's body goes in a named
+ * slot matching its id.
+ */
+import PageLayout from './PageLayout.astro';
+import PageHero from '../components/blocks/PageHero.astro';
+
+type Section = { id: string; title: string };
+
+type Props = {
+  title: string;
+  description: string;
+  intro?: string;
+  sections: Section[];
+  /** ISO date of the last approved revision; omitted while still a draft. */
+  updated?: string;
+  draft?: boolean;
+  noindex?: boolean;
+};
+
+const { title, description, intro, sections, updated, draft = true, noindex = false } = Astro.props;
+---
+
+<PageLayout title={title} description={description} surface="light" noindex={noindex}>
+  <PageHero title={title} intro={intro} media="none" surface="light" />
+  <div class="long-read surface-light">
+    <div class="container long-read__inner">
+      {draft && (
+        <p class="long-read__banner" role="note">
+          <strong>Concept site.</strong> Till is fictional, so this page is sample text, not a real
+          legal agreement.
+        </p>
+      )}
+      <nav class="long-read__toc" aria-labelledby="toc-heading">
+        <h2 id="toc-heading" class="long-read__toc-heading">
+          Contents
+        </h2>
+        <ol role="list">
+          {sections.map((s) => (
+            <li>
+              <a href={`#${s.id}`}>{s.title}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="long-read__body prose">
+        {sections.map((s) => (
+          <section id={s.id} aria-labelledby={`${s.id}-heading`}>
+            <h2 id={`${s.id}-heading`}>{s.title}</h2>
+            {Astro.slots.has(s.id) ? <slot name={s.id} /> : <p class="pending">Text pending</p>}
+          </section>
+        ))}
+        <p class="long-read__updated">
+          {updated ? (
+            <>
+              Last updated <time datetime={updated}>{updated}</time>
+            </>
+          ) : (
+            'Last updated: pending approval'
+          )}
+        </p>
+      </div>
+    </div>
+  </div>
+</PageLayout>
+
+<style>
+  .long-read {
+    padding-bottom: var(--space-section);
+    background: var(--surface-bg);
+    color: var(--surface-text);
+  }
+
+  .long-read__inner {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .long-read__banner {
+    padding: var(--space-sm) var(--space-md);
+    border: var(--border-width) dashed var(--palette-placeholder-frame);
+    border-radius: var(--radius-md);
+    background: var(--surface-bg-raised);
+  }
+
+  .long-read__toc {
+    align-self: start;
+  }
+
+  .long-read__toc-heading {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--surface-text-muted);
+  }
+
+  .long-read__toc ol {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-left: var(--space-md);
+  }
+
+  .long-read__body section + section {
+    margin-top: var(--space-lg);
+  }
+
+  .long-read__body h2 {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-xs);
+  }
+
+  .long-read__updated {
+    margin-top: var(--space-xl);
+    font-size: var(--text-sm);
+    color: var(--surface-text-muted);
+  }
+
+  @media (min-width: 64rem) {
+    .long-read__inner {
+      grid-template-columns: 16rem 1fr;
+    }
+
+    .long-read__banner {
+      grid-column: 1 / -1;
+    }
+
+    .long-read__toc {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-lg));
+    }
+  }
+</style>

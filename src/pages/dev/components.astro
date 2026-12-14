@@ -1,0 +1,310 @@
+---
+/**
+ * DEV ONLY: component gallery and motion lab. Not part of the sitemap:
+ * noindex, not in navigation, excluded from the XML sitemap, blocked in robots.txt.
+ * Use it to review components and judge motion before pages
+ * are built. Copy here is neutral demo text, not site copy.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/Section.astro';
+import Button from '../../components/Button.astro';
+import Card from '../../components/Card.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+import CtaBlock from '../../components/CtaBlock.astro';
+import Form from '../../components/forms/Form.astro';
+import TextField from '../../components/forms/TextField.astro';
+import TextArea from '../../components/forms/TextArea.astro';
+import SelectField from '../../components/forms/SelectField.astro';
+import Checkbox from '../../components/forms/Checkbox.astro';
+
+const swatches = [
+  '--color-dark-bg',
+  '--color-dark-bg-raised',
+  '--color-dark-text',
+  '--color-dark-text-muted',
+  '--color-dark-accent',
+  '--color-light-bg',
+  '--color-light-text',
+  '--color-light-text-muted',
+  '--color-light-accent',
+  '--color-tech-accent',
+];
+
+const stageSteps = ['Browse the menu', 'Customise the order', 'Pay at the screen'];
+---
+
+<BaseLayout
+  title="Component gallery (dev)"
+  description="Internal component gallery and motion lab. Not a public page."
+  noindex
+>
+  <Section
+    surface="dark"
+    eyebrow="Dev only"
+    heading="Component gallery and motion lab"
+    headingLevel="h1"
+    intro="Shared components shown on both surfaces."
+  />
+
+  <Section surface="light" heading="Colour tokens" intro="Live values from tokens.css.">
+    <ul class="swatches" role="list" data-reveal-group>
+      {swatches.map((token) => (
+        <li class="swatch" data-reveal>
+          <span class="swatch__chip" style={`background: var(${token})`} />
+          <code>{token}</code>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section surface="dark" heading="Typography">
+    <div class="type-demo">
+      <p class="type-demo__display">Display heading</p>
+      <h2>Section heading, level two</h2>
+      <h3>Card heading, level three</h3>
+      <p class="eyebrow">Eyebrow label</p>
+      <p class="prose">
+        Body copy sits at a comfortable measure with generous line height. Long paragraphs belong on
+        light surfaces; dark sections keep text short.
+      </p>
+    </div>
+  </Section>
+
+  {(['dark', 'light'] as const).map((surface) => (
+    <Section surface={surface} heading={`Buttons on ${surface}`} spacing="compact">
+      <div class="row">
+        <Button>Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="ghost">Ghost</Button>
+        <Button size="lg">Large primary</Button>
+      </div>
+    </Section>
+  ))}
+
+  <Section surface="light" heading="Cards with staggered reveal">
+    <div class="grid" data-reveal-group>
+      {[1, 2, 3].map((n) => (
+        <div data-reveal>
+          <Card title={`Card ${n}`} href="#cards" eyebrow="Eyebrow" tech={n === 3}>
+            <ImagePlaceholder slot="media" alt="Demo image" label="Image pending" ratio="16/9" />
+            <p>Short supporting text. The third card uses the tech accent.</p>
+          </Card>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section
+    surface="dark"
+    heading="Parallax frame"
+    intro="CSS scroll-driven parallax on the inner element. Off for reduced motion and unsupported browsers."
+  >
+    <div class="parallax-frame">
+      <div data-parallax class="parallax-frame__inner">
+        <ImagePlaceholder alt="Demo hero image" label="Product image pending" ratio="21/9" />
+      </div>
+    </div>
+  </Section>
+
+  <!-- Motion lab: first prototype of the bolder "large render" direction (DECISIONS.md). -->
+  <section class="stage surface-dark" aria-labelledby="stage-heading" data-stage>
+    <div class="stage__pin">
+      <div class="container stage__inner">
+        <div class="stage__copy">
+          <p class="eyebrow">Motion lab</p>
+          <h2 id="stage-heading">Pinned render scene</h2>
+          <ol class="stage__steps" role="list">
+            {stageSteps.map((step) => (
+              <li class="stage__step">{step}</li>
+            ))}
+          </ol>
+        </div>
+        <div class="stage__render" data-stage-render>
+          <ImagePlaceholder alt="Large product render" label="Render pending" ratio="3/4" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Section
+    surface="light"
+    heading="Form fields"
+    width="narrow"
+    intro="Validation only. Submitting a valid form goes to /thank-you/ and sends nothing."
+  >
+    <Form id="demo-form" label="Demo form" submitLabel="Send">
+      <TextField id="demo-name" label="Full name" required autocomplete="name" />
+      <TextField
+        id="demo-email"
+        label="Email"
+        type="email"
+        required
+        autocomplete="email"
+        inputmode="email"
+        hint="We will only use this to reply to you."
+      />
+      <TextField id="demo-phone" label="Phone" type="tel" autocomplete="tel" inputmode="tel" />
+      <SelectField
+        id="demo-venue"
+        label="Venue type"
+        required
+        options={[
+          { value: 'restaurant', label: 'Restaurant' },
+          { value: 'bar', label: 'Bar or pub' },
+          { value: 'cafe', label: 'Café' },
+          { value: 'other', label: 'Other' },
+        ]}
+      />
+      <TextArea id="demo-message" label="Message" />
+      <Checkbox id="demo-updates">Send me occasional product updates (demo field)</Checkbox>
+    </Form>
+  </Section>
+
+  <CtaBlock />
+</BaseLayout>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  // Pinned render scene: scroll scrubs the render's scale/rotation and steps the captions.
+  gsap.registerPlugin(ScrollTrigger);
+  const mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 48rem)', () => {
+    const stage = document.querySelector<HTMLElement>('[data-stage]')!;
+    const steps = gsap.utils.toArray<HTMLElement>('.stage__step');
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: stage,
+        start: 'top top',
+        end: '+=180%',
+        scrub: 0.6,
+        pin: stage.querySelector('.stage__pin'),
+      },
+    });
+    tl.fromTo(
+      '[data-stage-render]',
+      { scale: 0.72, rotate: -4, opacity: 0.4 },
+      { scale: 1, rotate: 0, opacity: 1, ease: 'none', duration: 1 },
+    );
+    steps.forEach((step, i) => {
+      tl.fromTo(step, { opacity: 0.25, x: -12 }, { opacity: 1, x: 0, duration: 0.3 }, i * 0.33);
+    });
+  });
+</script>
+
+<style>
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+  }
+
+  .swatch {
+    display: grid;
+    gap: var(--space-2xs);
+    font-size: var(--text-xs);
+  }
+
+  .swatch__chip {
+    height: 4rem;
+    border: var(--border-width) solid var(--surface-line);
+    border-radius: var(--radius-md);
+  }
+
+  .type-demo {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .type-demo__display {
+    font-family: var(--font-display);
+    font-weight: var(--font-display-weight);
+    font-size: var(--text-display);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--font-display-tracking);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-md);
+  }
+
+  .parallax-frame {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  .parallax-frame__inner {
+    scale: 1.3;
+  }
+
+  .stage {
+    background: var(--surface-bg);
+    color: var(--surface-text);
+  }
+
+  .stage__pin {
+    display: grid;
+    align-items: center;
+    min-height: 100vh;
+    padding-block: var(--space-2xl);
+  }
+
+  .stage__inner {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  @media (min-width: 48rem) {
+    .stage__inner {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .stage__copy {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .stage__steps {
+    display: grid;
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .stage__step {
+    counter-increment: step;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+  }
+
+  .stage__step::before {
+    content: counter(step, decimal-leading-zero);
+    margin-right: var(--space-sm);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--surface-accent);
+    vertical-align: middle;
+  }
+
+  .stage__render {
+    max-width: 28rem;
+    justify-self: center;
+    width: 100%;
+    will-change: transform;
+  }
+</style>
